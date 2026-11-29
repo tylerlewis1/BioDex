@@ -14,6 +14,9 @@ import authCheckEndpoint from './endpoint/user_endpoint/check_auth.js';
 import getBiomeEndpoints from "./endpoint/biome_endpoint/get.js";
 //animal type endpoints
 import getAnimalTypeEndpoints from "./endpoint/animal_type_endpoint/get.js";
+//sighting endpoints
+import getSigthings from "./endpoint/sighting_endpoint/get.js";
+import searchSigthings from "./endpoint/sighting_endpoint/search.js";
 const app = express();
 env.config({ path: '../.env' });
 const PORT = process.env.API_PORT || 3000;
@@ -33,6 +36,9 @@ app.use('/user/check-auth', authCheckEndpoint);
 app.use('/biome', getBiomeEndpoints);
 //animal type endpoints
 app.use('/animal-type', getAnimalTypeEndpoints);
+//sigthting endpoints
+app.use('/sighting', getSigthings);
+app.use('/sighting/search', searchSigthings);
 app.listen(PORT, () => {
   console.log(`BiodexAPI server running on port ${PORT}`);
 });
