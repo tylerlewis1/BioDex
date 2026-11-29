@@ -36,7 +36,7 @@ router.post('/name', verifyToken, async (req, res) => {
 router.post('/id', verifyToken, async (req, res) => {
     const {search_value} = req.body;
     const searchQuery = `
-                        SELECT s.species_id, s.common_name, s.scientific_name, s.info, b.name
+                        SELECT s.species_id, s.common_name, s.scientific_name, s.info, b.name, s.animal_type
                         FROM public.species s JOIN public.biome b
                             ON s.biome = b.biome_id
                         WHERE s.species_id = $1

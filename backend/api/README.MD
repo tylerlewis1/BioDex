@@ -152,7 +152,8 @@ Searches for species by ID.
       "common_name": "Black-banded Pygmy Boxfish",
       "scientific_name": "Capropygia unistriata",
       "info": "{species of fish}",
-      "biome": "Marine"
+      "biome": "Marine",
+      "animal_type": 3
   }
 ```
 ---
@@ -176,14 +177,16 @@ Gets species alphabetically by common name. Max limit 100
         "common_name": "19-spot Ladybird",
         "scientific_name": "Anisosticta novemdecimpunctata",
         "info": "{Anisosticta novemdecimpunctata, known as the water ladybird, is a species of beetle in family Coccinellidae. It is found in the Palearctic.}",
-        "biome": "Temperate Broadleaf & Mixed Forests"
+        "biome": "Temperate Broadleaf & Mixed Forests",
+        "animal_type": 3
     },
     {
         "species_id": 4967278,
         "common_name": "20-spotted Ladybird Beetle",
         "scientific_name": "Psyllobora vigintimaculata",
         "info": "{Psyllobora vigintimaculata, the twenty-spotted lady beetle, is a species of lady beetle in the family Coccinellidae. It is found in North America, where it has been recorded from Newfoundland to Alaska in the north and from Virginia to Tennessee and Louisiana, west to southern California.}",
-        "biome": "Temperate Broadleaf & Mixed Forests"
+        "biome": "Temperate Broadleaf & Mixed Forests",
+        "animal_type": 3
     }
 ]
 ```

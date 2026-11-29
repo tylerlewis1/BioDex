@@ -5,7 +5,7 @@ const router = express.Router();
 
 //get list of species sorted by common name
 router.post('/', verifyToken, async (req, res) => {
-    const {limit, offset} = req.body;
+    let {limit, offset} = req.body;
     if(limit > 100){
         return res.send({error: "Max limit of 100"}).status(400);
     }
@@ -16,7 +16,7 @@ router.post('/', verifyToken, async (req, res) => {
         offset = 0;
     }
     const searchQuery = `
-        SELECT s.species_id, s.common_name, s.scientific_name, s.info, b.name
+        SELECT s.species_id, s.common_name, s.scientific_name, s.info, b.name, s.animal_type
         FROM public.species s JOIN public.biome b
             ON s.biome = b.biome_id
         ORDER BY common_name ASC
@@ -26,13 +26,8 @@ router.post('/', verifyToken, async (req, res) => {
         const search = await db.query(searchQuery, [limit, offset]);
         let data = [];
         for(var i = 0; i < search.rowCount; i++){
-            data.push({
-                "species_id": search.rows[i].species_id,
-                "common_name": search.rows[i].common_name,
-                "scientific_name": search.rows[i].scientific_name,
-                "info": search.rows[i].info,
-                "biome": search.rows[i].name
-            });
+            console.log(search.rows[i]);
+            data.push(search.rows[i]);
         }
         res.status(200).json(data);
     }catch(error){
