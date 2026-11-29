@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { apiFetch } from "@/lib/api";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-
+import getIcon from "@/lib/icon";
 type Species = {
     species_id: number;
     common_name: string;
@@ -16,8 +16,7 @@ const LIMIT = 50;
 export default function AnimalType() {
     const nav = useRouter();
     const { id, name } = useLocalSearchParams<{ id: string; name: string }>();
-    const insets = useSafeAreaInsets();
-
+    const insets = useSafeAreaInsets()
     const [error, setError] = useState("");
     const [species, setSpecies] = useState<Species[]>([]);
     const [loading, setLoading] = useState(true);
@@ -46,7 +45,6 @@ export default function AnimalType() {
             auth: true,
             body: { type_id: id, offset, limit: LIMIT, search_value: search },
         });
-
         // A newer search started while this one was in flight, so drop this result
         if (requestId !== requestIdRef.current) return;
 
@@ -146,7 +144,7 @@ export default function AnimalType() {
                             onPress={() => nav.push({pathname: "/(pages)/species_page", params: {id: item.species_id}})}
                         >
                             <View className="bg-green-800 p-3 rounded-full">
-                                <FontAwesome name="paw" color="white" size={18} />
+                                {getIcon(Number(id), 18)}
                             </View>
                             <View className="flex-1">
                                 <Text className="text-white font-semibold text-base" numberOfLines={1}>

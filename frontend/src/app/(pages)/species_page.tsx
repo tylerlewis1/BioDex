@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { apiFetch } from "@/lib/api";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
+import getIcon from "@/lib/icon";
 type Species = {
     species_id: number;
     common_name: string | null;
@@ -12,32 +12,51 @@ type Species = {
     info: string | null;
     name?: string | null;
     biome?: string | null;
+    animal_type: number| null;
 };
-type SightingInfo = {
-    
+
+type Sighting = {
+    sighting_id: number,
+    species_id: number,
+    time: any,
+    username: string,
+    location: object | null,
 }
+
 export default function SpeciesPage() {
-    const { id } = useLocalSearchParams<{ id: string }>();
+    const { id } = useLocalSearchParams<{id: string}>();
     const nav = useRouter();
     const insets = useSafeAreaInsets();
     const [error, setError] = useState("");
     const [data, setData] = useState<Species>();
+    const [sightingData, setSightingData] = useState<Array<Sighting>>([]);
     const [loading, setLoading] = useState(true);
-
+   
     useEffect(() => {
         const getData = async () => {
-            const { data, error } = await apiFetch<Species>("/species/search/id", {
-                method: "POST",
-                auth: true,
-                body: { search_value: id },
-            });
-            if (error) {
-                setError(typeof error.msg === "string" ? error.msg : "Species not found");
+            try{    
+                const { data, error } = await apiFetch<Species>("/species/search/id", {
+                    method: "POST",
+                    auth: true,
+                    body: { search_value: id },
+                });
+                const { data: sightingData, error: sightingError } = await apiFetch<Sighting[]>("/sighting/search/id", {
+                    method: "POST",
+                    auth: true,
+                    body: { id: id },
+                });
+                if (error || sightingError) {
+                    setError((error?.msg || sightingError?.msg) || "Error getting data");
+                    setLoading(false);
+                    return;
+                }
+                setData(data ?? undefined);
+                setSightingData(sightingData ?? []);
                 setLoading(false);
-                return;
+            } catch (error){
+                setError(`There was an error ${error}`);
             }
-            setData(data ?? undefined);
-            setLoading(false);
+        
         };
         getData();
     }, [id]);
@@ -102,9 +121,9 @@ export default function SpeciesPage() {
                             <Text className="text-green-400 font-semibold">{biome}</Text>
                         </View>
                     ) : null}
-                    <View>
-                        
-                    </View>
+                   <View className="bg-green-950/70 rounded-3xl p-10">
+                        {getIcon(Number(data?.animal_type), 250)}
+                   </View>
                     
                     <View className="bg-green-950/70 rounded-3xl p-5">
                         <Text className="text-white/60 text-xs mb-2">About</Text>
@@ -114,7 +133,12 @@ export default function SpeciesPage() {
                     </View>
                     <View className="bg-green-950/70 rounded-3xl p-5">
                         <Text className="text-white/60 text-xs mb-2">BioDex Info</Text>
-                         <Text className="text-white text-base leading-6">Last sigthing: {}</Text>
+                        <Text className="text-white text-base leading-6">
+                            Last Sighting: {sightingData.length > 0 ? (sightingData[0].time || "Not recorded") : "Never sighted"}
+                        </Text>
+                        <Text className="text-white text-base leading-6">
+                            Last Logged By: {sightingData.length > 0 ? (sightingData[0].username || "Not recorded") : "Never sighted"}
+                        </Text>
                     </View>
 
                     {data?.species_id != null ? (
