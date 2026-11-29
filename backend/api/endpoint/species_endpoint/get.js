@@ -34,7 +34,7 @@ router.post('/', verifyToken, async (req, res) => {
                 "biome": search.rows[i].name
             });
         }
-        res.json(data).status(200);
+        res.status(200).json(data);
     }catch(error){
         console.error(error);
         res.status(500).send({error: "Server error"});
@@ -76,7 +76,7 @@ router.post('/biome', verifyToken, async (req, res) => {
                 "biome": search.rows[i].name
             });
         }
-        res.json(data).status(200);
+        res.status(200).json(data);
     }catch(error){
         console.error(error);
         res.status(500).send({error: "Server error"});

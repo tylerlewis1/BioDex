@@ -26,7 +26,7 @@ router.post('/name', verifyToken, async (req, res) => {
                 "biome": search.rows[i].name
             });
         }
-        res.json(data).status(200);
+        res.status(200).json(data);
     }catch(error){
         console.error(error);
         res.status(500).send({error: "Server error while searching for species"});
@@ -44,9 +44,9 @@ router.post('/id', verifyToken, async (req, res) => {
     try{
         const search = await db.query(searchQuery, [search_value]);
         if(search.rowCount > 0){
-            res.json(search.rows[0]).status(200);
+            res.status(200).json(search.rows[0]);
         } else {
-            res.send({error: "No found id"}).status(404)
+            res.status(404).send({error: "No found id"})
         }
     }catch(error){
         console.error(error);
