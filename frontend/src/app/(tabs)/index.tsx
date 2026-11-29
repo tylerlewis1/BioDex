@@ -77,7 +77,7 @@ export default function Home(){
                         name={at.type_name}
                         key={at.animal_type_id}
                         count={at.count}
-                        onPress={() => nav.push({pathname: "/(pages)/animal_type", params: {id: at.animal_type_id, name: at.type_name}})}
+                        onPress={() => nav.push({pathname: "/(pages)/animal_type", params: {id: at.animal_type_id, name: at.type_name, count: at.count}})}
                         />
                     ))}
                 </View>
