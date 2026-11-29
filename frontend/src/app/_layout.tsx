@@ -41,6 +41,7 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={Boolean(token)}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen  name="(pages)/animal_type"/>
       </Stack.Protected>
 
       <Stack.Protected guard={!token}>

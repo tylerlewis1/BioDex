@@ -4,9 +4,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUser } from "@/context/userContext";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { getStats, getAnimalTypes } from "../server_actions/actions";
-import { useAuth } from "@/context/authContext";
+import { useRouter } from 'expo-router';
 import BiomeCard from "@/comps/animal_card"
 export default function Home(){
+    const nav = useRouter();
     const totalSpecies = 1658193;
     const insets = useSafeAreaInsets();
     const {id} = useUser();
@@ -76,6 +77,7 @@ export default function Home(){
                         name={at.type_name}
                         key={at.animal_type_id}
                         count={at.count}
+                        onPress={() => nav.push({pathname: "/(pages)/animal_type", params: {id: at.animal_type_id, name: at.type_name}})}
                         />
                     ))}
                 </View>
