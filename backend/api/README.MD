@@ -45,7 +45,11 @@ Checks the live operational state of the server and its connection to the databa
 
 * **Endpoint:** `GET /health`
 * **Authentication:** None required
-* **Success Response (`200 OK`):**
+* **Success Response (`200 OK`):** plain text
+```
+Server up
+ DB running: true
+```
 
 ---
 
@@ -71,7 +75,7 @@ Hashes user passwords securely using `bcrypt` and initializes a new row profile 
     "id": 1,
     "username": "biodex_trainer",
     "email": "trainer@biodex.com",
-    "createdAt": "2026-11-08T00:00:00.000Z"
+    "created_at": "2026-11-08T00:00:00.000Z"
   }
 }
 ```
@@ -186,9 +190,9 @@ Gets species alphabetically by common name. Max limit 100
 
 ---
 ### Get Species by Biome
-Gets species sorted by biome
+Gets species in a given biome, sorted alphabetically by common name. Max limit 100.
 
-* **Endpoint:** `POST /species/get`
+* **Endpoint:** `POST /species/get/biome`
 * **Authentication:** Required
 * **Payload Request Body:**
 ```json
@@ -222,7 +226,7 @@ Gets species sorted by biome
 
 ---
 ### Get User Stats
-Gets species sorted by biome
+Returns sighting counts for the authenticated user. The `:id` path parameter must match the user ID in the JWT.
 
 * **Endpoint:** `GET /user/stats/:id`
 * **Authentication:** Required
@@ -232,6 +236,22 @@ Gets species sorted by biome
     "total_sightings": "2",
     "species_sighted": "1",
     "total_species": "1658193"
+}
+```
+---
+### Check Auth
+Checks whether the request has a valid JWT and returns the decoded user from the token.
+
+* **Endpoint:** `GET /user/check-auth`
+* **Authentication:** Required
+* **Success Response (`200 OK`):**
+```json
+{
+    "auth": true,
+    "user": {
+        "userId": 1,
+        "username": "biodex_trainer"
+    }
 }
 ```
 ---
@@ -255,6 +275,47 @@ Returns a list of all the biomes in the db.
         "countries": null,
         "image_url": null
     },
+]
+```
+---
+### Get Animal Types
+Returns a list of animal types and the number of species in each type.
+
+* **Endpoint:** `GET /animal-type/list`
+* **Authentication:** Required
+* **Success Response (`200 OK`):**
+```json
+[
+    {
+        "animal_type_id": 1,
+        "type_name": "type_name",
+        "count": "100"
+    }
+]
+```
+---
+### Get Species by Animal Type
+Returns species for a given animal type, sorted alphabetically by common name. `type_id` must be between 1 and 16. `limit` is capped at 100 if it is greater than 100. `offset` defaults to 0. Optional `search_value` is trimmed and matched case-insensitively against `common_name` or `scientific_name`; an empty value returns all species for that type.
+
+* **Endpoint:** `POST /animal-type/get-species`
+* **Authentication:** Required
+* **Payload Request Body:**
+```json
+{
+  "type_id": 1,
+  "limit": 50,
+  "offset": 0,
+  "search_value": "boxfish"
+}
+```
+* **Success Response (`200 OK`):**
+```json
+[
+    {
+        "species_id": 4807211,
+        "common_name": "Black-banded Pygmy Boxfish",
+        "scientific_name": "Capropygia unistriata"
+    }
 ]
 ```
 ---
