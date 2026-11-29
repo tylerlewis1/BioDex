@@ -1,52 +1,32 @@
-export const getStats = async (token: string, id: string) => {
+import { apiFetch } from "@/lib/api";
+export const getStats = async (id: string) => {
   try {
-    const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/user/stats/${id}`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`},
+    const { data, error } = await apiFetch(`/user/stats/${id}`, { 
+        method: "GET",
+        auth: true, 
     });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    console.log(data );
+    if (!data || error) {
+      throw new Error(`error! msg: ${error?.msg}`);
     }
-    const result = await response.json();
-    return result;
+    return data;
   } catch (error) {
     console.error("Error fetching user stats:", error);
     return null;
   }
 };
-export const getBiomes = async (token: string) => {
+export const getAnimalTypes = async () => {
   try {
-    const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/biome/list/`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`},
+    const { data, error } = await apiFetch(`/animal-type/list`, { 
+        method: "GET",
+        auth: true, 
     });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
+    if (!data || error) {
+      throw new Error(`error! msg: ${error?.msg}`);
     }
-    const result = await response.json();
-    return result;
+    return data;
   } catch (error) {
-    console.error("Error fetching biomes:", error);
-    return null;
-  }
-};
-
-export const getAnimalTypes = async (token: string) => {
-  try {
-    const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/animal-type/list/`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`},
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    const result = await response.json();
-    return result;
-  } catch (error) {
-    console.error("Error fetching animal types:", error);
+    console.error("Error fetching user stats:", error);
     return null;
   }
 };

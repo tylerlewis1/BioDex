@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context"; 
 import { useUser } from "@/context/userContext";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { getBiomes, getStats, getAnimalTypes } from "../server_actions/actions";
+import { getStats, getAnimalTypes } from "../server_actions/actions";
 import { useAuth } from "@/context/authContext";
 import BiomeCard from "@/comps/biome_card"
 export default function Home(){
@@ -12,23 +12,18 @@ export default function Home(){
     const {token, removeKey} = useAuth();
     const {username, email, id} = useUser();
     const [sigtings, setSightings] = useState(0);
-    const [biomes, setBiomes] = useState([]);
     const [animalTypes, setAnimalTypes] = useState([]);
    useEffect(() => {
     let isActive = true;
     const fetchStats = async () => {
         if (!token || !id) return;
         try {
-            const stats = await getStats(token, id);
-            const biomes = await getBiomes(token);
-            const animalTypes = await getAnimalTypes(token);
-            if (isActive && stats !== undefined) {
+            const stats = await getStats(id) as { species_sighted?: number } | undefined;
+            const animalTypes = await getAnimalTypes() as any;
+            if (isActive && stats?.species_sighted !== undefined) {
                 setSightings(stats.species_sighted);
             }
-            if (isActive && biomes !== undefined) {
-                setBiomes(biomes);
-            }
-            if (isActive && animalTypes !== undefined) {
+            if (isActive && animalTypes) {
                 setAnimalTypes(animalTypes);
             }
         } catch (error) {
@@ -63,12 +58,17 @@ export default function Home(){
                         <FontAwesome name="paw" color="white" size={30}/>
                     </View>
                 </View>
-                <View className="flex-1 flex-row justify-between pb-2 mt-2">
-                    <View className="bg-green-800 w-[85%] h-[100%] rounded-full">
-                        <View className="absolute bg-green-400 h-full rounded-full" style={{width: `${(sigtings/totalSpecies) * 100}%`}}/>
-                    </View>
-                    <Text className="text-white mx-auto font-semibold">{Math.round((sigtings/totalSpecies) * 100)}%</Text>
+                <View className="flex-row items-center justify-between pb-2 mt-2">
+                <View className="bg-green-800 w-[85%] h-5 rounded-full overflow-hidden">
+                    <View
+                        className="bg-green-400 h-full rounded-full"
+                        style={{ width: `${Math.max((sigtings / totalSpecies) * 100)}%` }}
+                    />
                 </View>
+                <Text className="text-white font-semibold">
+                    {((sigtings / totalSpecies) * 100).toFixed(2)}%
+                </Text>
+            </View>
             </View>
                 <View className="flex-row flex-wrap justify-between overflow-hidden gap-2 pt-5">
                     {animalTypes.map((at: {animal_type_id: number, type_name: string}) => (
