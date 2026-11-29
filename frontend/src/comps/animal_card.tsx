@@ -4,7 +4,7 @@ import { View, Text, Image, Pressable } from "react-native";
 type BiomeCardProps = {
     id: number;
     name: string;
-    countries: string[];
+    count: number;
     onPress?: () => void;
 };
 
@@ -30,6 +30,7 @@ const imagesrc = [
 export default function AnimalCard({
     id,
     name,
+    count,
     onPress,
 }: BiomeCardProps) {
     const image = imagesrc[id - 1];
@@ -60,13 +61,16 @@ export default function AnimalCard({
                 <View className="absolute inset-0 bg-black/10" />
             </View>
             <View className="flex-row items-center justify-between px-3 py-3">
-                <Text
-                    className="text-white text-sm font-bold flex-1 mr-2"
-                    numberOfLines={2}
-                >
-                    {name}
-                </Text>
-
+                <View>
+                    <Text
+                        className="text-white text-sm font-bold flex-1 mr-2"
+                    >
+                        {name}
+                    </Text>
+                    <Text className="text-gray-500 text-sm">
+                        {((count/1000) > 1000) ? Math.round(count/1000000) + `M`: Math.round(count/1000) + `K`}
+                    </Text>
+                </View>
                 <View className="w-7 h-7 rounded-full bg-[#294735] items-center justify-center">
                     <Text className="text-[#C6E5C9] text-base">
                         →

@@ -5,7 +5,7 @@ import { useUser } from "@/context/userContext";
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { getStats, getAnimalTypes } from "../server_actions/actions";
 import { useAuth } from "@/context/authContext";
-import BiomeCard from "@/comps/biome_card"
+import BiomeCard from "@/comps/animal_card"
 export default function Home(){
     const totalSpecies = 1658193;
     const insets = useSafeAreaInsets();
@@ -71,12 +71,12 @@ export default function Home(){
             </View>
             </View>
                 <View className="flex-row flex-wrap justify-between overflow-hidden gap-2 pt-5">
-                    {animalTypes.map((at: {animal_type_id: number, type_name: string}) => (
+                    {animalTypes.map((at: {animal_type_id: number, type_name: string, count: number}) => (
                         <BiomeCard 
                         id={at.animal_type_id}
                         name={at.type_name}
-                        countries={[]}
                         key={at.animal_type_id}
+                        count={at.count}
                         />
                     ))}
                 </View>

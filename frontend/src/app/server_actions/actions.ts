@@ -5,7 +5,6 @@ export const getStats = async (id: string) => {
         method: "GET",
         auth: true, 
     });
-    console.log(data );
     if (!data || error) {
       throw new Error(`error! msg: ${error?.msg}`);
     }
