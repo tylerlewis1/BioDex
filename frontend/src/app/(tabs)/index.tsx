@@ -9,14 +9,13 @@ import BiomeCard from "@/comps/animal_card"
 export default function Home(){
     const totalSpecies = 1658193;
     const insets = useSafeAreaInsets();
-    const {token, removeKey} = useAuth();
-    const {username, email, id} = useUser();
+    const {id} = useUser();
     const [sigtings, setSightings] = useState(0);
     const [animalTypes, setAnimalTypes] = useState([]);
    useEffect(() => {
     let isActive = true;
     const fetchStats = async () => {
-        if (!token || !id) return;
+        if (!id) return;
         try {
             const stats = await getStats(id) as { species_sighted?: number } | undefined;
             const animalTypes = await getAnimalTypes() as any;
@@ -36,7 +35,7 @@ export default function Home(){
   return () => {
     isActive = false;
   };
-}, [id, token]);
+}, [id]);
     return(
         <View className="flex-1 bg-[#010a00]"
             style={{
