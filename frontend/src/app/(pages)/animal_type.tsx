@@ -24,7 +24,7 @@ export default function AnimalType() {
     const [loadingMore, setLoadingMore] = useState(false);
     const [hasMore, setHasMore] = useState(true);
     const [query, setQuery] = useState("");
-    const [search, setSearch] = useState(""); // debounced copy of query
+    const [search, setSearch] = useState("");
     const isFetchingRef = useRef(false);
     const requestIdRef = useRef(0);
 
@@ -142,7 +142,9 @@ export default function AnimalType() {
                         gap: 10,
                     }}
                     renderItem={({ item }) => (
-                        <TouchableOpacity className="bg-green-950/70 rounded-3xl p-4 flex-row items-center gap-4" key={item.species_id}>
+                        <TouchableOpacity className="bg-green-950/70 rounded-3xl p-4 flex-row items-center gap-4" key={item.species_id}
+                            onPress={() => nav.push({pathname: "/(pages)/species_page", params: {id: item.species_id}})}
+                        >
                             <View className="bg-green-800 p-3 rounded-full">
                                 <FontAwesome name="paw" color="white" size={18} />
                             </View>
