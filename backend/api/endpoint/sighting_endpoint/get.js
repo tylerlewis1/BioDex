@@ -33,5 +33,26 @@ router.post('/', verifyToken, async (req, res) => {
         res.status(500).send({error: "Server error"});
     }
 });
-
+//get by user
+router.get('/getbyuser', verifyToken, async (req, res) => {
+    if(!req.user.userId) return res.status(404).send({error: "No user ID found"});
+    const uid = req.user.userId;
+    const searchQuery = `
+        SELECT *
+        FROM public.sighting s
+        WHERE s.created_by = $1
+        ORDER BY s.time ASC
+        `;
+    try{
+        const search = await db.query(searchQuery, [uid]);
+        let data = [];
+        for(var i = 0; i < search.rowCount; i++){
+            data.push(search.rows[i]);
+        }
+        res.status(200).json(data);
+    }catch(error){
+        console.error(error);
+        res.status(500).send({error: "Server error"});
+    }
+});
 export default router;
