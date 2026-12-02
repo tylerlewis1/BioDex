@@ -1,11 +1,22 @@
+
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView, Image } from "react-native";
+import {
+    View,
+    Text,
+    TouchableOpacity,
+    ActivityIndicator,
+    ScrollView,
+    Image,
+} from "react-native";
 import { useEffect, useState } from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { LinearGradient } from "expo-linear-gradient";
 import { apiFetch } from "@/lib/api";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import getIcon from "@/lib/icon";
 import getImage from "@/lib/getImage";
+import formatDate from "@/lib/date";
+
 type Species = {
     species_id: number;
     common_name: string | null;
@@ -13,174 +24,388 @@ type Species = {
     info: string | null;
     name?: string | null;
     biome?: string | null;
-    animal_type: number| null;
+    animal_type: number | null;
 };
 
 type Sighting = {
-    sighting_id: number,
-    species_id: number,
-    time: any,
-    username: string,
-    location: object | null,
-    image: string | null,
-    note: string | null
-}
+    sighting_id: number;
+    species_id: number;
+    time: string;
+    username: string;
+    location: object | null;
+    image: string | null;
+    note: string | null;
+};
+
 
 export default function SpeciesPage() {
-    const { id } = useLocalSearchParams<{id: string}>();
+    const { id } = useLocalSearchParams<{ id: string }>();
     const nav = useRouter();
     const insets = useSafeAreaInsets();
     const [error, setError] = useState("");
     const [data, setData] = useState<Species>();
-    const [sightingData, setSightingData] = useState<Array<Sighting>>([]);
-    const [image, setImage] = useState<string>("");
+    const [sightingData, setSightingData] = useState<Sighting[]>([]);
+    const [image, setImage] = useState("");
     const [loading, setLoading] = useState(true);
-    
+
     useEffect(() => {
         const getData = async () => {
-            try{    
-                const { data, error } = await apiFetch<Species>("/species/search/id", {
-                    method: "POST",
-                    auth: true,
-                    body: { search_value: id },
-                });
-                const { data: sightingData, error: sightingError } = await apiFetch<Sighting[]>("/sighting/search/id", {
-                    method: "POST",
-                    auth: true,
-                    body: { id: id },
-                });
-                if (error || sightingError) {
-                    setError((error?.msg || sightingError?.msg) || "Error getting data");
-                    setLoading(false);
+            setLoading(true);
+            setError("");
+            setImage("");
+
+            try {
+                const [speciesResult, sightingResult] = await Promise.all([
+                    apiFetch<Species>("/species/search/id", {
+                        method: "POST",
+                        auth: true,
+                        body: { search_value: id },
+                    }),
+                    apiFetch<Sighting[]>("/sighting/search/id", {
+                        method: "POST",
+                        auth: true,
+                        body: { id },
+                    }),
+                ]);
+                if (speciesResult.error || sightingResult.error) {
+                    setError(
+                        speciesResult.error?.msg ||
+                        sightingResult.error?.msg ||
+                        "Error getting data"
+                    );
                     return;
                 }
-                setData(data ?? undefined);
-                setSightingData(sightingData ?? []);
-                const sightingImage = sightingData?.[0]?.image;
-                if (sightingImage) {
-                    const url = await getImage(sightingImage);
-                    setImage(url);
+                setData(speciesResult.data ?? undefined);
+                const sightings = sightingResult.data ?? [];
+                setSightingData(sightings);
+                //finds newest image even if newest sighting doesn't have an image
+                const latestImage = sightings.find(s => s.image)?.image;
+                if (latestImage) {
+                    try {
+                        setImage(await getImage(latestImage));
+                    } catch (e) {
+                        console.log("Image loading failed:", e);
+                    }
                 }
+            } catch (e) {
+                setError(`There was an error: ${e}`);
+            } finally {
                 setLoading(false);
-            } catch (error){
-                setError(`There was an error ${error}`);
             }
-        
         };
-        getData();
+        if (id) getData();
+        else setLoading(false);
     }, [id]);
+
     if (!id || error) {
         return (
-            <View className="flex-1 bg-[#010a00] items-center justify-center gap-6 px-8">
-                <View className="bg-green-950/70 p-5 rounded-full">
+            <LinearGradient
+                colors={["#03170A", "#010A00", "#000600"]}
+                style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 32 }}
+            >
+                <View className="bg-green-950/70 p-5 rounded-full mb-6">
                     <FontAwesome name="exclamation" color="#f87171" size={30} />
                 </View>
-                <Text className="text-white text-lg font-bold text-center">
+
+                <Text className="text-white text-lg font-bold text-center mb-6">
                     {error || "No species selected"}
                 </Text>
-                <TouchableOpacity onPress={() => nav.back()} className="bg-green-400 px-8 py-4 rounded-full">
+
+                <TouchableOpacity
+                    onPress={() => nav.back()}
+                    className="bg-green-400 px-8 py-4 rounded-full"
+                >
                     <Text className="text-[#010a00] font-semibold">Go back</Text>
                 </TouchableOpacity>
-            </View>
+            </LinearGradient>
         );
     }
 
-    const title = data?.common_name || data?.scientific_name || "Species";
-    const biome = data?.biome ?? data?.name;
+    if (loading) {
+        return (
+            <LinearGradient
+                colors={["#03170A", "#010A00"]}
+                style={{ flex: 1, alignItems: "center", justifyContent: "center" }}
+            >
+                <ActivityIndicator size="large" color="#4ade80" />
+            </LinearGradient>
+        );
+    }
 
     return (
-        <View className="flex-1 bg-[#010a00]" style={{ paddingTop: insets.top + 10 }}>
-            <View className="px-4 pb-3">
-                <View className="flex-row items-center gap-4">
-                    <TouchableOpacity onPress={() => nav.back()} className="bg-green-950/70 p-3 rounded-full">
-                        <FontAwesome name="chevron-left" color="white" size={18} />
-                    </TouchableOpacity>
-                    {!loading && (
-                        <View className="flex-1">
-                            <Text className="text-white font-bold text-3xl" numberOfLines={2}>
-                                {title}
-                            </Text>
-                            {data?.scientific_name ? (
-                                <Text className="text-white/70 text-sm italic" numberOfLines={1}>
-                                    {data.scientific_name}
-                                </Text>
-                            ) : null}
-                        </View>
-                    )}
-                </View>
-            </View>
-
-            {loading ? (
-                <View className="flex-1 items-center justify-center">
-                    <ActivityIndicator size="large" color="#4ade80" />
-                </View>
-            ) : (
-                <ScrollView
-                    className="flex-1"
-                    contentContainerStyle={{
-                        paddingHorizontal: 16,
-                        paddingBottom: insets.bottom,
-                        gap: 12,
-                    }}
-                >
-                    {biome ? (
-                        <View className="self-start flex-row items-center gap-2 bg-green-950/70 rounded-full px-4 py-2">
-                            <FontAwesome name="globe" color="#4ade80" size={14} />
-                            <Text className="text-green-400 font-semibold">{biome}</Text>
-                        </View>
-                    ) : null}
-                    {(image != "") ? (
-                            <Image 
-                                className="w-full h-[50vh] rounded-3xl"
-                                resizeMode="cover"
-                                source={{ uri: image}} 
-                            />
+        <View className="flex-1 bg-[#010a00]">
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{
+                    paddingBottom: insets.bottom + 35,
+                    paddingTop: insets.top,
+                }}
+            >
+                <View className="h-[390px] relative">
+                    {image ? (
+                        <Image
+                            source={{ uri: image }}
+                            className="absolute w-full h-full "
+                            resizeMode="cover"
+                        />
                     ) : (
-                         <View className="bg-green-950/70 rounded-3xl p-10">
-                            {getIcon(Number(data?.animal_type), 250)}
-                        </View>
+                        <LinearGradient
+                            colors={["#174A29", "#092A17", "#010A00"]}
+                            style={{
+                                position: "absolute",
+                                width: "100%",
+                                height: "100%",
+                                alignItems: "center",
+                                justifyContent: "center",
+                            }}
+                        >
+                            <View className="bg-green-400/10 rounded-full p-10">
+                                {getIcon(Number(data?.animal_type), 150)}
+                            </View>
+                        </LinearGradient>
                     )}
-                    
-                    <View className="bg-green-950/70 rounded-3xl p-5">
-                        <Text className="text-white/60 text-xs mb-2">About</Text>
-                        <Text className="text-white text-base leading-6">
-                            {data?.info || "No description yet."}
-                        </Text>
+
+                    <LinearGradient
+                        colors={[
+                            "rgba(1,10,0,0.35)",
+                            "transparent",
+                            "rgba(1,10,0,0.15)",
+                            "#010A00",
+                        ]}
+                        locations={[0, 0.35, 0.65, 1]}
+                        style={{
+                            position: "absolute",
+                            width: "100%",
+                            height: "100%",
+                        }}
+                    />
+
+                    <View
+                        className="absolute left-0 right-0 px-6 flex-row justify-between"
+                        style={{ top: 10}}
+                    >
+                        <TouchableOpacity
+                            onPress={() => nav.back()}
+                            className="bg-black/40 border border-white/10 w-12 h-12 rounded-full items-center justify-center"
+                        >
+                            <FontAwesome name="chevron-left" color="white" size={18} />
+                        </TouchableOpacity>
                     </View>
-                    <View className="bg-green-950/70 rounded-3xl p-5">
-                        <Text className="text-white/60 text-xs mb-2">BioDex Info</Text>
-                        <Text className="text-white text-base leading-6">
-                            Last Sighting: {sightingData.length > 0 ? (sightingData[0].time || "Not recorded") : "Never sighted"}
+
+                    <View className="absolute bottom-5 left-6 right-6 gap-2">
+                        {data?.biome && (
+                            <View className="self-start bg-green-950/90 border border-green-400/20 rounded-full px-4 py-2 flex-row items-center gap-2">
+                                <FontAwesome name="globe" color="#4ade80" size={14} />
+                                <Text className="text-green-400 font-semibold">
+                                    {data?.biome ?? data?.name}
+                                </Text>
+                            </View>
+                        )}
+
+                        <Text className="text-white text-4xl font-bold">
+                            {data?.common_name || data?.scientific_name || id}
                         </Text>
-                        <Text className="text-white text-base leading-6">
-                            Last Logged By: {sightingData.length > 0 ? (sightingData[0].username || "Not recorded") : "Never sighted"}
-                        </Text>
-                    </View>
-                   
-                    <View className="bg-green-950/70 rounded-3xl p-5">
-                        <Text className="text-white/60 text-xs mb-2">Last Note</Text>
-                        <Text className="text-white/80 text-sm leading-6">
-                            Author: {sightingData.length > 0 ? (sightingData[0].username || "Not recorded") : "Never sighted"}
-                        </Text>
-                        {sightingData[0]?.note != null ? (
-                            <Text className="text-white text-base leading-6">
-                                {sightingData[0].note}
-                            </Text>
-                        ) : (
-                            <Text className="text-white/50 text-base leading-6">
-                                No note recorded.
+
+                        {data?.scientific_name && (
+                            <Text className="text-white/75 text-lg italic">
+                                {data.scientific_name}
                             </Text>
                         )}
-                        
                     </View>
+                </View>
 
-                    {data?.species_id != null ? (
-                        <Text className="text-white/40 text-xs text-center mt-2">
-                            ID {data.species_id}
+                <View className="px-5 gap-5">
+
+                    <LinearGradient
+                        colors={["#123A22", "#092817", "#062013"]}
+                        className="rounded-[28px]"
+                        style={{
+                            borderRadius: 28,
+                            borderWidth: 1,
+                            borderColor: "rgba(100,220,130,0.13)",
+                            padding: 22,
+                        }}
+                    >
+                        <View className="flex-row items-center justify-between mb-3">
+                            <Text className="text-white text-lg font-bold">
+                                About this species
+                            </Text>
+                        </View>
+
+                        <Text className="text-white/80 text-base leading-7">
+                            {data?.info || "No description available for this species yet."}
                         </Text>
-                    ) : null}
-                </ScrollView>
-            )}
+                    </LinearGradient>
+
+                    <LinearGradient
+                        colors={["#103C21", "#062415"]}
+                        style={{
+                            borderRadius: 28,
+                            borderWidth: 1,
+                            borderColor: "rgba(100,220,130,0.12)",
+                            padding: 22,
+                        }}
+                    >
+                        <Text className="text-white text-lg font-bold mb-5">
+                            The Biodex
+                        </Text>
+
+                        <View className="flex-row items-center justify-around">
+                            <View className="items-center gap-2">
+                                <FontAwesome name="binoculars" color="#82D99B" size={25} />
+                                <Text className="text-white text-3xl font-bold">
+                                    {sightingData.length}
+                                </Text>
+                                <Text className="text-white/55 text-xs">
+                                    Sightings
+                                </Text>
+                            </View>
+
+                            <View className="h-16 w-px bg-white/10" />
+
+                            <View className="items-center gap-2">
+                                <FontAwesome name="calendar" color="#82D99B" size={24} />
+                                <Text className="text-white text-base font-bold">
+                                    {sightingData[0]
+                                        ? formatDate(sightingData[0].time)
+                                        : "N/A"}
+                                </Text>
+                                <Text className="text-white/55 text-xs">
+                                    Last sighted
+                                </Text>
+                            </View>
+                        </View>
+                    </LinearGradient>
+
+                    <View className="gap-4 mt-1">
+                        <View className="flex-row justify-between items-center">
+                            <View>
+                                <Text className="text-white text-2xl font-bold">
+                                    Your Sightings
+                                </Text>
+                                <Text className="text-white/45 text-xs mt-1">
+                                    Your recorded encounters
+                                </Text>
+                            </View>
+
+                            <View className="bg-green-950 rounded-full px-4 py-2">
+                                <Text className="text-green-400 font-bold text-xs">
+                                    {sightingData.length} TOTAL
+                                </Text>
+                            </View>
+                        </View>
+
+                        {sightingData.length > 0 ? (
+                            sightingData.map((sighting, index) => (
+                                <LinearGradient
+                                    key={sighting.sighting_id}
+                                    colors={["#123A22", "#092817", "#061E12"]}
+                                    start={{ x: 0, y: 0 }}
+                                    end={{ x: 1, y: 1 }}
+                                    style={{
+                                        borderRadius: 24,
+                                        borderWidth: 1,
+                                        borderColor: "rgba(100,220,130,0.12)",
+                                        padding: 17,
+                                        gap: 13,
+                                    }}
+                                >
+                                    <View className="flex-row items-center justify-between">
+                                        <View className="flex-row items-center gap-3">
+                                            <View className="w-11 h-11 rounded-full bg-green-900/80 items-center justify-center">
+                                                <FontAwesome
+                                                    name="camera"
+                                                    color="#82D99B"
+                                                    size={18}
+                                                />
+                                            </View>
+
+                                            <View>
+                                                <Text className="text-white font-bold">
+                                                    Sighting #{sightingData.length - index}
+                                                </Text>
+                                                <Text className="text-white/50 text-xs mt-1">
+                                                    {formatDate(sighting.time)}
+                                                </Text>
+                                            </View>
+                                        </View>
+                                    </View>
+                                    <View className="flex-row items-center gap-3">
+                                        <FontAwesome
+                                            name="user"
+                                            color="#82D99B"
+                                            size={16}
+                                        />
+                                        <Text className="text-white/75 text-sm">
+                                            Logged by{" "}
+                                            <Text className="text-white font-semibold">
+                                                {sighting.username || "Unknown"}
+                                            </Text>
+                                        </Text>
+                                    </View>
+
+                                    {sighting.note ? (
+                                        <View className="bg-black/20 rounded-2xl p-4 gap-2">
+                                            <Text className="text-green-400 text-xs font-bold tracking-wider">
+                                                FIELD NOTES
+                                            </Text>
+                                            <Text className="text-white/85 text-sm leading-6">
+                                                {sighting.note}
+                                            </Text>
+                                        </View>
+                                    ) : (
+                                        <Text className="text-white/35 text-xs italic">
+                                            No field notes recorded.
+                                        </Text>
+                                    )}
+                                </LinearGradient>
+                            ))
+                        ) : (
+                            <LinearGradient
+                                colors={["#123A22", "#062013"]}
+                                style={{
+                                    borderRadius: 28,
+                                    padding: 30,
+                                    alignItems: "center",
+                                    gap: 13,
+                                }}
+                            >
+                                <View className="w-16 h-16 rounded-full bg-green-900 items-center justify-center">
+                                    <FontAwesome
+                                        name="binoculars"
+                                        color="#82D99B"
+                                        size={28}
+                                    />
+                                </View>
+
+                                <Text className="text-white text-lg font-bold">
+                                    No sightings yet
+                                </Text>
+
+                                <Text className="text-white/50 text-sm text-center leading-6">
+                                    Your encounters with this species will appear here.
+                                    Start exploring to build your collection.
+                                </Text>
+                            </LinearGradient>
+                        )}
+                    </View>
+                    {data?.species_id != null && (
+                        <Text className="text-white/30 text-xs text-center mt-2">
+                            BIODEX SPECIES ID {data.species_id}
+                        </Text>
+                    )}
+                </View>
+            </ScrollView>
+            <TouchableOpacity
+                className="absolute bottom-5 left-5 right-5 elevation-md"
+            >
+                <View className="bg-green-400/80 border border-green-400/20 rounded-[28px] px-5 py-3 flex-row items-center justify-center gap-3">
+                    <FontAwesome name="binoculars" color="black" size={25} />
+                    <Text className="text-black text-xl font-bold">
+                        Add to Biodex
+                    </Text>
+                </View>
+            </TouchableOpacity>
         </View>
     );
 }
