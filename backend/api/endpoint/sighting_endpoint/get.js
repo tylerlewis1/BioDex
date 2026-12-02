@@ -18,9 +18,9 @@ router.post('/', verifyToken, async (req, res) => {
         SELECT s.sighting_id, s.time, s.location, u.username, s.species_id, i.image_key AS image, n.note_body AS note
         FROM public.sighting s JOIN public.users u
             ON s.created_by = u.id
-        JOIN public.image i 
+        LEFT JOIN public.image i 
             ON s.image = i.image_id
-        JOIN public.note n
+        LEFT JOIN public.note n
             ON s.note = n.note_id
         ORDER BY s.time ASC
         LIMIT $1 OFFSET $2
