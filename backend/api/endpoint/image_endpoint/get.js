@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.post("/", verifyToken, async (req, res) => {
     const {key} = req.body;
-    if(!key) res.status(404).json({error: "no key found"});
+    if(!key) return res.status(404).json({error: "no key found"});
     try{ 
         const r2 = new S3Client({
             region: "auto",

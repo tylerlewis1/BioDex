@@ -17,7 +17,8 @@ router.post('/id', verifyToken, async (req, res) => {
         LEFT JOIN public.note n
             ON s.note = n.note_id
         WHERE s.species_id = $1
-        ORDER BY i.created_at ASC
+        ORDER BY i.created_at DESC
+        LIMIT 1
         `;
     try{
         const search = await db.query(searchQuery, [id]);
