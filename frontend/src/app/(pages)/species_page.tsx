@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, ActivityIndicator, ScrollView, Image } from "react-native";
 import { useEffect, useState } from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { apiFetch } from "@/lib/api";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import getIcon from "@/lib/icon";
+import getImage from "@/lib/getImage";
 type Species = {
     species_id: number;
     common_name: string | null;
@@ -21,6 +22,8 @@ type Sighting = {
     time: any,
     username: string,
     location: object | null,
+    image: string | null,
+    note: string | null
 }
 
 export default function SpeciesPage() {
@@ -30,8 +33,9 @@ export default function SpeciesPage() {
     const [error, setError] = useState("");
     const [data, setData] = useState<Species>();
     const [sightingData, setSightingData] = useState<Array<Sighting>>([]);
+    const [image, setImage] = useState<string>("");
     const [loading, setLoading] = useState(true);
-   
+    
     useEffect(() => {
         const getData = async () => {
             try{    
@@ -52,6 +56,11 @@ export default function SpeciesPage() {
                 }
                 setData(data ?? undefined);
                 setSightingData(sightingData ?? []);
+                const sightingImage = sightingData?.[0]?.image;
+                if (sightingImage) {
+                    const url = await getImage(sightingImage);
+                    setImage(url);
+                }
                 setLoading(false);
             } catch (error){
                 setError(`There was an error ${error}`);
@@ -60,7 +69,6 @@ export default function SpeciesPage() {
         };
         getData();
     }, [id]);
-
     if (!id || error) {
         return (
             <View className="flex-1 bg-[#010a00] items-center justify-center gap-6 px-8">
@@ -111,7 +119,7 @@ export default function SpeciesPage() {
                     className="flex-1"
                     contentContainerStyle={{
                         paddingHorizontal: 16,
-                        paddingBottom: insets.bottom + 24,
+                        paddingBottom: insets.bottom,
                         gap: 12,
                     }}
                 >
@@ -121,9 +129,17 @@ export default function SpeciesPage() {
                             <Text className="text-green-400 font-semibold">{biome}</Text>
                         </View>
                     ) : null}
-                   <View className="bg-green-950/70 rounded-3xl p-10">
-                        {getIcon(Number(data?.animal_type), 250)}
-                   </View>
+                    {(image != "") ? (
+                            <Image 
+                                className="w-full h-[50vh] rounded-3xl"
+                                resizeMode="cover"
+                                source={{ uri: image}} 
+                            />
+                    ) : (
+                         <View className="bg-green-950/70 rounded-3xl p-10">
+                            {getIcon(Number(data?.animal_type), 250)}
+                        </View>
+                    )}
                     
                     <View className="bg-green-950/70 rounded-3xl p-5">
                         <Text className="text-white/60 text-xs mb-2">About</Text>
@@ -139,6 +155,23 @@ export default function SpeciesPage() {
                         <Text className="text-white text-base leading-6">
                             Last Logged By: {sightingData.length > 0 ? (sightingData[0].username || "Not recorded") : "Never sighted"}
                         </Text>
+                    </View>
+                   
+                    <View className="bg-green-950/70 rounded-3xl p-5">
+                        <Text className="text-white/60 text-xs mb-2">Last Note</Text>
+                        <Text className="text-white/80 text-sm leading-6">
+                            Author: {sightingData.length > 0 ? (sightingData[0].username || "Not recorded") : "Never sighted"}
+                        </Text>
+                        {sightingData[0]?.note != null ? (
+                            <Text className="text-white text-base leading-6">
+                                {sightingData[0].note}
+                            </Text>
+                        ) : (
+                            <Text className="text-white/50 text-base leading-6">
+                                No note recorded.
+                            </Text>
+                        )}
+                        
                     </View>
 
                     {data?.species_id != null ? (
