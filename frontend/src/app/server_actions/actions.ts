@@ -29,3 +29,21 @@ export const getAnimalTypes = async () => {
     return null;
   }
 };
+export const searchSpecies = async(search: String) => {
+  try{
+    const {data, error} = await apiFetch("/species/search/name", {
+      method: "POST",
+      auth: true,
+      body: {
+        search_value: search
+      }
+    });
+    if (!data || error) {
+      throw new Error(`error! msg: ${error?.msg}`);
+    }
+    return data;
+  } catch(error){
+    console.error(error)
+    return null;
+  }
+}

@@ -5,6 +5,7 @@ import { apiFetch } from "@/lib/api";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import getIcon from "@/lib/icon";
+import SpeciesList from "@/comps/species_list";
 type Species = {
     species_id: number;
     common_name: string;
@@ -27,7 +28,6 @@ export default function AnimalType() {
     const isFetchingRef = useRef(false);
     const requestIdRef = useRef(0);
 
-    // Wait until typing stops before searching
     useEffect(() => {
         const timer = setTimeout(() => setSearch(query.trim()), 300);
         return () => clearTimeout(timer);
@@ -88,7 +88,7 @@ export default function AnimalType() {
 
     return (
         <View className="flex-1 bg-[#010a00]" style={{ paddingTop: insets.top + 10 }}>
-            {/* Header and search sit outside the list so the input keeps focus while results reload */}
+
             <View className="px-4 gap-4 pb-3">
                 <View className="flex-row items-center gap-4">
                     <TouchableOpacity onPress={() => nav.back()} className="bg-green-950/70 p-3 rounded-full">
@@ -104,25 +104,31 @@ export default function AnimalType() {
                     </View>
                 </View>
 
-                <View className="flex-row items-center bg-green-950/70 rounded-full px-4 gap-3">
-                    <FontAwesome name="search" color="rgba(255,255,255,0.5)" size={16} />
-                    <TextInput
-                        value={query}
-                        onChangeText={setQuery}
-                        placeholder="Search species"
-                        placeholderTextColor="rgba(255,255,255,0.4)"
-                        className="flex-1 text-white py-3"
-                        autoCorrect={false}
-                        autoCapitalize="none"
-                        returnKeyType="search"
-                        clearButtonMode="never"
-                    />
-                    {query.length > 0 && (
-                        <TouchableOpacity onPress={() => setQuery("")} hitSlop={10}>
-                            <FontAwesome name="times-circle" color="rgba(255,255,255,0.5)" size={16} />
-                        </TouchableOpacity>
-                    )}
-                </View>
+               
+        <View className="bg-green-950/70 border border-white/10 rounded-2xl px-4 py-3 flex-row items-center">
+            <FontAwesome name="search" size={16} color="#4ade80" />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search species..."
+              placeholderTextColor="#FFFFFF66"
+              selectionColor="#4ade80"
+              returnKeyType="search"
+              autoCapitalize="none"
+              autoCorrect={false}
+              className="flex-1 text-white text-base ml-3"
+            />
+
+            {search.length > 0 && (
+              <TouchableOpacity
+                onPress={() => setQuery("")}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                className="ml-2 bg-white/10 w-6 h-6 rounded-full items-center justify-center"
+              >
+                <FontAwesome name="times" size={12} color="#FFFFFF99" />
+              </TouchableOpacity>
+            )}
+          </View>
             </View>
 
             {loading ? (
@@ -130,44 +136,7 @@ export default function AnimalType() {
                     <ActivityIndicator size="large" color="#4ade80" />
                 </View>
             ) : (
-                <FlatList
-                    data={species}
-                    keyboardShouldPersistTaps="handled"
-                    keyboardDismissMode="on-drag"
-                    contentContainerStyle={{
-                        paddingBottom: insets.bottom + 20,
-                        paddingHorizontal: 16,
-                        gap: 10,
-                    }}
-                    renderItem={({ item }) => (
-                        <TouchableOpacity className="bg-green-950/70 rounded-3xl p-4 flex-row items-center gap-4" key={item.species_id}
-                            onPress={() => nav.push({pathname: "/(pages)/species_page", params: {id: item.species_id}})}
-                        >
-                            <View className="bg-green-800 p-3 rounded-full">
-                                {getIcon(Number(id), 18)}
-                            </View>
-                            <View className="flex-1">
-                                <Text className="text-white font-semibold text-base" numberOfLines={1}>
-                                    {item.common_name || item.scientific_name}
-                                </Text>
-                                <Text className="text-white/60 text-sm italic" numberOfLines={1}>
-                                    {item.scientific_name}
-                                </Text>
-                            </View>
-                            <FontAwesome name="chevron-right" color="rgba(255,255,255,0.4)" size={14} />
-                        </TouchableOpacity>
-                    )}
-                    ListEmptyComponent={
-                        <Text className="text-white/60 text-center mt-10">
-                            {search ? `No species match "${search}".` : "No species found."}
-                        </Text>
-                    }
-                    ListFooterComponent={
-                        loadingMore ? <ActivityIndicator className="py-4" color="#4ade80" /> : null
-                    }
-                    onEndReached={handleLoadMore}
-                    onEndReachedThreshold={0.4}
-                />
+                <SpeciesList species={species} search={search} handleLoadMore={handleLoadMore} loadingMore={loadingMore}/>
             )}
         </View>
     );
