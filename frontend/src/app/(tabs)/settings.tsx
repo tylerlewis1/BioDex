@@ -1,8 +1,8 @@
 import { Text, TouchableOpacity, View} from "react-native";
-import { Touchable } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context"; 
 import { useUser } from "@/context/userContext";
 import {useAuth} from "@/context/authContext";
+import { LinearGradient } from "expo-linear-gradient";
 export default function Settings() {
     const {removeKey} = useAuth();
     const {removeUser} = useUser();
@@ -11,15 +11,15 @@ export default function Settings() {
         removeKey();
         removeUser();
     }
-    return (
-        <View className="flex-1 bg-[#010a00]"
-            style={{
-                paddingTop: insets.top,
-            }}
-        >
+    return(
+        <LinearGradient
+          colors={["#03170A", "#010A00", "#000600"]}
+          style={{ flex: 1, paddingTop: insets.top}}
+        >   
         <TouchableOpacity onPress={handleLogout}>
             <Text className="text-white">Logout</Text>
         </TouchableOpacity>
-        </View>
-    )
+        
+        </LinearGradient>
+      );
 }

@@ -7,7 +7,7 @@ import { getStats, getAnimalTypes } from "../server_actions/actions";
 import { useRouter } from "expo-router";
 import BiomeCard from "@/comps/animal_card";
 import FunFact from "@/comps/fun_fact";
-
+import { LinearGradient } from "expo-linear-gradient";
 export default function Home() {
   const nav = useRouter();
   const totalSpecies = 1658193;
@@ -48,12 +48,11 @@ export default function Home() {
   }, [fetchStats]);
 
   return (
-    <View
-      className="flex-1 bg-[#010a00]"
-      style={{
-        paddingTop: insets.top,
-      }}
-    >
+    <LinearGradient
+        colors={["#03170A", "#010A00", "#000600"]}
+        style={{ flex: 1, paddingTop: insets.top}}
+      >
+    
       <View className="px-[10%]">
         <Image
           source={require("../../../assets/images/text_logo.png")}
@@ -134,6 +133,6 @@ export default function Home() {
           )}
         </View>
       </ScrollView>
-    </View>
+    </LinearGradient>
   );
 }

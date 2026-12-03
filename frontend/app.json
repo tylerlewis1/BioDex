@@ -34,19 +34,20 @@
         }
       ],
       "expo-secure-store",
-    [
-      "expo-image-picker",
-      {
+      [
+        "expo-image-picker",
+        {
           "photosPermission": "Allow Biodex to access your photos to upload species pictures.",
           "cameraPermission": "Allow Biodex to use your camera to take photos of species."
-      }
-    ],
-    [
-      "expo-location",
-      {
-        "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to access your location."
-      }
-    ]
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to access your location."
+        }
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,
