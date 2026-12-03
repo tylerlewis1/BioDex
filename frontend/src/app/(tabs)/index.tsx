@@ -6,6 +6,7 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { getStats, getAnimalTypes } from "../server_actions/actions";
 import { useRouter } from "expo-router";
 import BiomeCard from "@/comps/animal_card";
+import FunFact from "@/comps/fun_fact";
 
 export default function Home() {
   const nav = useRouter();
@@ -105,6 +106,7 @@ export default function Home() {
             </Text>
           </View>
         </View>
+        <FunFact/>
         <View className="flex-row flex-wrap justify-between overflow-hidden gap-2 pt-5">
           {animalTypes.map(
             (at: {
