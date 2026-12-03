@@ -6,7 +6,6 @@ import {
     TouchableOpacity,
     ActivityIndicator,
     ScrollView,
-    Image,
     RefreshControl
 } from "react-native";
 import { useCallback, useEffect, useState } from "react";
@@ -18,7 +17,7 @@ import getIcon from "@/lib/icon";
 import getImage from "@/lib/getImage";
 import formatDate from "@/lib/date";
 import ParseLocation from "@/lib/parse_location";
-
+import {Image} from "expo-image";
 type Species = {
     species_id: number;
     common_name: string | null;
@@ -185,8 +184,10 @@ export default function SpeciesPage() {
                     {image ? (
                         <Image
                             source={{ uri: image }}
-                            className="absolute w-full h-full "
-                            resizeMode="cover"
+                            style={{ position: "absolute", width: "100%", height: "100%" }}
+                            cachePolicy="memory-disk"
+                            contentFit="cover"
+                            transition={100}
                         />
                     ) : (
                         <LinearGradient

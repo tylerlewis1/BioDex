@@ -1,6 +1,6 @@
 
-import { View, Text, Image, Pressable } from "react-native";
-
+import { View, Text, Pressable } from "react-native";
+import {Image} from "expo-image";
 type BiomeCardProps = {
     id: number;
     name: string;
@@ -47,8 +47,10 @@ export default function AnimalCard({
                 {image ? (
                     <Image
                         source={image}
-                        className="w-full h-44"
-                        resizeMode="cover"
+                        style={{width: "100%", height: 150}}
+                        contentFit="cover"
+                        transition={200}
+                        cachePolicy="memory-disk"
                     />
                 ) : (
                     <View className="w-full h-44 bg-[#263D30] items-center justify-center">

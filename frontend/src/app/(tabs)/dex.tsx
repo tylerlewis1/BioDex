@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, memo } from "react";
 import {
   Text,
   View,
@@ -25,8 +25,72 @@ type Sighting = {
   animal_type?: number | null;
   time: string;
   image_key: string | null;
-  resolvedImage?: string;
 };
+
+const urlCache = new Map<string, string>();
+
+type SightingRowProps = {
+  item: Sighting;
+  onPress: (speciesId: number) => void;
+};
+
+const SightingRow = memo(function SightingRow({ item, onPress }: SightingRowProps) {
+  const [uri, setUri] = useState<string | null>(() =>
+    item.image_key ? urlCache.get(item.image_key) ?? null : null
+  );
+
+  useEffect(() => {
+    let active = true;
+    if (!item.image_key || uri) return;
+
+    getImage(item.image_key)
+      .then((resolved) => {
+        if (active && resolved) {
+          urlCache.set(item.image_key!, resolved);
+          setUri(resolved);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [item.image_key, uri]);
+
+  return (
+    <TouchableOpacity
+      onPress={() => onPress(item.species_id)}
+      className="bg-green-950/70 border border-white/10 rounded-2xl p-3.5 mb-3 flex-row items-center"
+    >
+      <View className="w-16 h-16 rounded-xl bg-green-900/50 overflow-hidden items-center justify-center mr-3.5">
+        {uri && item.image_key ? (
+          <Image
+            source={{
+              uri,
+              cacheKey: item.image_key,
+            }}
+            style={{ width: 64, height: 64, borderRadius: 12 }}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            recyclingKey={String(item.sighting_id)}
+            transition={urlCache.has(item.image_key) ? 0 : 150}
+          />
+        ) : (
+          getIcon(Number(item.animal_type ?? 0), 30)
+        )}
+      </View>
+
+      <View className="flex-1">
+        <Text className="text-white font-bold text-base" numberOfLines={1}>
+          {item.common_name || item.scientific_name || `Species #${item.species_id}`}
+        </Text>
+        <Text className="text-white/50 text-xs mt-1">
+          {formatDate(item.time)}
+        </Text>
+      </View>
+    </TouchableOpacity>
+  );
+});
 
 export default function Dex() {
   const insets = useSafeAreaInsets();
@@ -42,23 +106,9 @@ export default function Dex() {
         auth: true,
       });
 
-      if (error || !data) return;
-
-      const withImages = await Promise.all(
-        data.map(async (item) => {
-          let resolvedImage = "";
-          if (item.image_key) {
-            try {
-              resolvedImage = await getImage(item.image_key);
-            } catch {
-              console.log(error)
-            }
-          }
-          return { ...item, resolvedImage };
-        })
-      );
-
-      setSightings(withImages);
+      if (!error && data) {
+        setSightings(data);
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -69,81 +119,75 @@ export default function Dex() {
     loadSightings();
   }, [loadSightings]);
 
-  const onRefresh = () => {
+  const onRefresh = useCallback(() => {
     setRefreshing(true);
     loadSightings();
-  };
+  }, [loadSightings]);
+
+  const handlePress = useCallback(
+    (speciesId: number) => {
+      nav.push({
+        pathname: "/(pages)/species_page",
+        params: { id: String(speciesId) },
+      });
+    },
+    [nav]
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: Sighting }) => (
+      <SightingRow item={item} onPress={handlePress} />
+    ),
+    [handlePress]
+  );
 
   return (
-    <LinearGradient
-      colors={["#03170A", "#010A00", "#000600"]}
-      style={{ flex: 1, paddingTop: insets.top }}
-    >
+    <View style={{ flex: 1, backgroundColor: "#010A00", paddingTop: insets.top }}>
+      <LinearGradient
+        colors={["#03170A", "#010A00", "#000600"]}
+        style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
+      />
+
       <View className="px-5 pt-4 pb-3">
         <Text className="text-white text-3xl font-bold">My BioDex</Text>
       </View>
 
-      {loading ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#4ade80" />
-        </View>
-      ) : (
-        <FlatList
-          data={sightings}
-          keyExtractor={(item) => String(item.sighting_id)}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 30 }}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor="#4ade80"
-              colors={["#4ade80"]}
-            />
-          }
-          ListEmptyComponent={
-            <View className="flex-col justify-center items-center gap-5 pt-[50%] ">
-              <FontAwesome name="binoculars" size={35} color="#FFFFFF99"/>
-              <Text className="text-white/60 text-center ">
+      <FlatList
+        data={sightings}
+        keyExtractor={(item) => String(item.sighting_id)}
+        renderItem={renderItem}
+        windowSize={5}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingBottom: insets.bottom + 30,
+          flexGrow: 1,
+        }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#4ade80"
+            colors={["#4ade80"]}
+            progressBackgroundColor="#052e16"
+          />
+        }
+        ListEmptyComponent={
+          loading ? (
+            <View className="flex-1 items-center justify-center">
+              <ActivityIndicator size="large" color="#4ade80" />
+            </View>
+          ) : (
+            <View className="flex-1 justify-center items-center gap-5">
+              <FontAwesome name="binoculars" size={35} color="#FFFFFF99" />
+              <Text className="text-white/60 text-center">
                 No sightings logged yet.
               </Text>
             </View>
-          }
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              onPress={() =>
-                nav.push({
-                  pathname: "/(pages)/species_page",
-                  params: { id: String(item.species_id) },
-                })
-              }
-              className="bg-green-950/70 border border-white/10 rounded-2xl p-3.5 mb-3 flex-row items-center"
-            >
-              <View className="w-16 h-16 rounded-xl bg-green-900/50 overflow-hidden items-center justify-center mr-3.5">
-                {item.resolvedImage ? (
-                  <Image
-                    source={{ uri: item.resolvedImage }}
-                    style={{ width: 64, height: 64, borderRadius: 12 }}
-                    contentFit="cover"
-                    transition={200}
-                    cachePolicy="memory-disk"
-                  />
-                ) : (
-                  getIcon(Number(item.animal_type ?? 0), 30)
-                )}
-              </View>
-
-              <View className="flex-1">
-                <Text className="text-white font-bold text-base" numberOfLines={1}>
-                  {item.common_name || item.scientific_name || `Species #${item.species_id}`}
-                </Text>
-                <Text className="text-white/50 text-xs mt-1">
-                  {formatDate(item.time)}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          )}
-        />
-      )}
-    </LinearGradient>
+          )
+        }
+      />
+    </View>
   );
 }
