@@ -16,7 +16,6 @@ export default function Home() {
   const [sightings, setSightings] = useState(0);
   const [animalTypes, setAnimalTypes] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
-
   const fetchStats = useCallback(async () => {
     if (!id) return;
     try {

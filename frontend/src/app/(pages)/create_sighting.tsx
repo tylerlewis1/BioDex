@@ -72,7 +72,7 @@ export default function CreateSighting() {
             mediaTypes: ["images"],
             allowsEditing: true,
             aspect: [4, 3],
-            quality: 0.8,
+            quality: 0.3,
         });
 
         if (!result.canceled) {
@@ -97,7 +97,7 @@ export default function CreateSighting() {
         const result = await ImagePicker.launchCameraAsync({
             allowsEditing: true,
             aspect: [4, 3],
-            quality: 0.8,
+            quality: 0.3,
         });
 
         if (!result.canceled) {
