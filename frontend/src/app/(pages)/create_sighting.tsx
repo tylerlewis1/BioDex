@@ -10,6 +10,7 @@ import {
     Alert,
     Image,
     ScrollView,
+    ActivityIndicator,
 } from "react-native";
 import { useState } from "react";
 import * as Location from 'expo-location';
@@ -17,7 +18,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { uploadImage } from "@/lib/upload_image";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-
+import { apiFetch } from "@/lib/api";
+type createSightingResponse = { success: boolean};
 export default function CreateSighting() {
     const insets = useSafeAreaInsets();
     const { id, name } = useLocalSearchParams();
@@ -27,7 +29,7 @@ export default function CreateSighting() {
     const [noteBody, setNoteBody] = useState("");
     const [imageUri, setImageUri] = useState("");
     const [error, setError] = useState("");
-
+    const [loading, setLoading] = useState(false);
     const openPhotoOptions = () => {
         if (Platform.OS === "ios") {
             ActionSheetIOS.showActionSheetWithOptions(
@@ -65,6 +67,7 @@ export default function CreateSighting() {
     };
 
     const selectImage = async () => {
+        setLoading(true);
         const result = await ImagePicker.launchImageLibraryAsync({
             mediaTypes: ["images"],
             allowsEditing: true,
@@ -75,9 +78,11 @@ export default function CreateSighting() {
         if (!result.canceled) {
             setImageUri(result.assets[0].uri);
         }
+        setLoading(false);
     };
 
     const takeImage = async () => {
+        setLoading(true);
         const { status } = await ImagePicker.requestCameraPermissionsAsync();
 
         if (status !== "granted") {
@@ -85,6 +90,7 @@ export default function CreateSighting() {
                 "Permission needed",
                 "Camera access is required to take a photo."
             );
+            setLoading(false);
             return;
         }
 
@@ -97,20 +103,40 @@ export default function CreateSighting() {
         if (!result.canceled) {
             setImageUri(result.assets[0].uri);
         }
+        setLoading(false);
     };
 
     const createSighting = async () => {
         setError("");
-
+        setLoading(true);
         try {
             const currentTime = new Date().toISOString();
             let imageKey = null;
-
             if (imageUri) {
                 imageKey = await uploadImage(imageUri, id);
             }
-        } catch (error) {
-
+            const payload = {
+                species_id: id,
+                noteBody: noteBody.trim() ? noteBody.trim() : null,
+                image_key: imageKey,
+                lat: lat,
+                lon: lon,
+                time: currentTime,
+            };
+            const { error, data } = await apiFetch<createSightingResponse>("/sighting/create", {
+                method: "POST",
+                auth: true,
+                body: payload,
+            });
+            setLoading(false);
+            if (error || !data) throw new Error(error?.msg || "There was an error creating the sighting");
+            if (data.success) {
+                nav.back();
+            }
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "An unexpected error occurred");
+            setLoading(false);
+            return;
         }
     };
 
@@ -144,6 +170,11 @@ export default function CreateSighting() {
 
     return (
         <View className="flex-1 bg-[#07130C]">
+            {loading && (
+                <View className="absolute top-0 left-0 right-0 bottom-0 z-50 bg-black/60 items-center justify-center">
+                    <ActivityIndicator size="large" color="#4ade80" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50" />
+                </View>
+            )}
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{
@@ -344,7 +375,7 @@ export default function CreateSighting() {
                 }}
             >
                 <TouchableOpacity
-                    onPress={() => {}}
+                    onPress={() => {createSighting()}}
                     activeOpacity={0.85}
                     className="bg-green-400 rounded-xl py-4 flex-row items-center justify-center gap-2"
                 >

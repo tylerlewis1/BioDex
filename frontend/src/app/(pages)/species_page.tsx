@@ -7,8 +7,9 @@ import {
     ActivityIndicator,
     ScrollView,
     Image,
+    RefreshControl
 } from "react-native";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { LinearGradient } from "expo-linear-gradient";
 import { apiFetch } from "@/lib/api";
@@ -16,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import getIcon from "@/lib/icon";
 import getImage from "@/lib/getImage";
 import formatDate from "@/lib/date";
+import ParseLocation from "@/lib/parse_location";
 
 type Species = {
     species_id: number;
@@ -47,13 +49,15 @@ export default function SpeciesPage() {
     const [sightingData, setSightingData] = useState<Sighting[]>([]);
     const [image, setImage] = useState("");
     const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
 
-    useEffect(() => {
+    const fetchSpecies = useCallback(async () => {
         const getData = async () => {
-            setLoading(true);
             setError("");
-            setImage("");
-
+            if (!refreshing) {
+                setLoading(true);
+                setImage("");
+            }
             try {
                 const [speciesResult, sightingResult] = await Promise.all([
                     apiFetch<Species>("/species/search/id", {
@@ -91,12 +95,22 @@ export default function SpeciesPage() {
                 setError(`There was an error: ${e}`);
             } finally {
                 setLoading(false);
+                setRefreshing(false);
             }
         };
         if (id) getData();
         else setLoading(false);
     }, [id]);
-
+   
+    useEffect(() => {
+        fetchSpecies();
+    }, [fetchSpecies]);
+    
+    const onRefresh = useCallback(() => {
+        setRefreshing(true);
+        fetchSpecies();
+    }, [fetchSpecies]);
+    
     if (!id || error) {
         return (
             <LinearGradient
@@ -136,6 +150,16 @@ export default function SpeciesPage() {
         <View className="flex-1 bg-[#010a00]">
             <ScrollView
                 showsVerticalScrollIndicator={false}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        tintColor="#4ade80"
+                        colors={["#4ade80"]}
+                        progressBackgroundColor="#052e16"
+                        progressViewOffset={insets.top + 5}
+                    />
+                }
                 contentContainerStyle={{
                     paddingBottom: insets.bottom + 35,
                     paddingTop: insets.top,
@@ -361,6 +385,32 @@ export default function SpeciesPage() {
                                     ) : (
                                         <Text className="text-white/35 text-xs italic">
                                             No field notes recorded.
+                                        </Text>
+                                    )}
+                                    {(sighting.location != "(,)") ? (
+                                        <View className="bg-black/20 rounded-2xl p-4 gap-2">
+                                            <View className="flex-row items-center gap-2">    
+                                                <FontAwesome
+                                                    name="map-marker"
+                                                    color="#82D99B"
+                                                    size={16}
+                                                    />
+                                                    
+                                                <Text className="text-green-400 text-xs font-bold tracking-wider ">
+                                                    LOCATION
+                                                </Text>
+                                            </View>
+                                            <Text className="text-white/85 text-sm leading-6">
+                                                {(() => {
+                                                    const loc = ParseLocation(sighting.location);
+                                                    if(loc.lat === 0 && loc.lon === 0) return "No location data recorded.";
+                                                    return `Lat: ${loc.lat.toFixed(5)}, Lon: ${loc.lon.toFixed(5)}`;
+                                                })()}
+                                            </Text>
+                                        </View>
+                                    ) : (
+                                        <Text className="text-white/35 text-xs italic">
+                                            No location data recorded.
                                         </Text>
                                     )}
                                 </LinearGradient>
