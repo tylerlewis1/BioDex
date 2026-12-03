@@ -1,10 +1,10 @@
-export default function formatDate(date: string) {
-    if (!date) return "Date not recorded";
+export default function formatDate(date: string): Promise<string> {
+    if (!date) return Promise.resolve("Date not recorded");
     const parsed = new Date(date);
-    if (isNaN(parsed.getTime())) return "Date not recorded";
-    return parsed.toLocaleDateString("en-US", {
+    if (isNaN(parsed.getTime())) return Promise.resolve("Date not recorded");
+    return Promise.resolve(parsed.toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
         year: "numeric",
-    });
+    }));
 };

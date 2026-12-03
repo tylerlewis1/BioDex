@@ -49,10 +49,10 @@ export default function authActions(){
                 auth: false, 
                 body: { username: input.username, password: input.password }
             });
+            input.setIsLoading(false);
             if (error) return { success: false, error: error.msg };
             if(!data) return {success: false, error: "There was a issue"}
             if (!data.success) return { success: false, error: "Invalid username or password" };
-                input.setIsLoading(false);
                 input.saveKey(data.JWT);
                 return ({success: true, data});
         } catch (error){

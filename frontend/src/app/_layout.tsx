@@ -43,6 +43,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen  name="(pages)/animal_type"/>
         <Stack.Screen  name="(pages)/species_page"/>
+        <Stack.Screen  name="(pages)/create_sighting"/>
       </Stack.Protected>
 
       <Stack.Protected guard={!token}>

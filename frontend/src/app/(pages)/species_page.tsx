@@ -141,7 +141,10 @@ export default function SpeciesPage() {
                     paddingTop: insets.top,
                 }}
             >
-                <View className="h-[390px] relative">
+                <View 
+                    className="h-[395px] relative"
+                    style={{top: -insets.top}}
+                >
                     {image ? (
                         <Image
                             source={{ uri: image }}
@@ -172,7 +175,6 @@ export default function SpeciesPage() {
                             "rgba(1,10,0,0.15)",
                             "#010A00",
                         ]}
-                        locations={[0, 0.35, 0.65, 1]}
                         style={{
                             position: "absolute",
                             width: "100%",
@@ -182,18 +184,21 @@ export default function SpeciesPage() {
 
                     <View
                         className="absolute left-0 right-0 px-6 flex-row justify-between"
-                        style={{ top: 10}}
                     >
                         <TouchableOpacity
                             onPress={() => nav.back()}
                             className="bg-black/40 border border-white/10 w-12 h-12 rounded-full items-center justify-center"
+                            style={{ top: insets.top + 10 }}
+
                         >
                             <FontAwesome name="chevron-left" color="white" size={18} />
                         </TouchableOpacity>
                     </View>
 
-                    <View className="absolute bottom-5 left-6 right-6 gap-2">
-                        {data?.biome && (
+                    <View className="relative left-6 right-6 gap-2"
+                         style={{ top: insets.top + 260 }}
+                    >
+                        {!data?.biome && (
                             <View className="self-start bg-green-950/90 border border-green-400/20 rounded-full px-4 py-2 flex-row items-center gap-2">
                                 <FontAwesome name="globe" color="#4ade80" size={14} />
                                 <Text className="text-green-400 font-semibold">
@@ -397,11 +402,12 @@ export default function SpeciesPage() {
                 </View>
             </ScrollView>
             <TouchableOpacity
-                className="absolute bottom-5 left-5 right-5 elevation-md"
+                className="absolute bottom-9 left-5 right-5 elevation-md"
+                onPress={() => nav.push({pathname: "/(pages)/create_sighting", params: {id: id, name: data?.common_name || data?.scientific_name || ""}})}
             >
-                <View className="bg-green-400/80 border border-green-400/20 rounded-[28px] px-5 py-3 flex-row items-center justify-center gap-3">
-                    <FontAwesome name="binoculars" color="black" size={25} />
-                    <Text className="text-black text-xl font-bold">
+                <View className="bg-green-400 border border-green-400/20 rounded-xl px-5 py-3 flex-row items-center justify-center gap-3">
+                    <FontAwesome name="binoculars" color="#07130C" size={16} />
+                    <Text className="text-[#07130C] text-base font-semibold">
                         Add to Biodex
                     </Text>
                 </View>
