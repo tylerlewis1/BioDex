@@ -73,33 +73,28 @@ export default function Home() {
           className="w-[40%] h-[25px] m-auto "
         />
       </View>
-      <View className="p-4">
-        <View className="bg-green-950/70 border border-white/10 rounded-2xl px-4 py-3 flex-row items-center">
-            <FontAwesome name="search" size={16} color="#4ade80" />
-
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Search species..."
-              placeholderTextColor="#FFFFFF66"
-              selectionColor="#4ade80"
-              returnKeyType="search"
-              autoCapitalize="none"
-              autoCorrect={false}
-              className="flex-1 text-white text-base ml-3"
-            />
-
-            {search.length > 0 && (
-              <TouchableOpacity
-                onPress={() => setQuery("")}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                className="ml-2 bg-white/10 w-6 h-6 rounded-full items-center justify-center"
-              >
-                <FontAwesome name="times" size={12} color="#FFFFFF99" />
-              </TouchableOpacity>
-            )}
+        <View className="p-4">
+          <View className="flex-row items-center bg-green-950/70 rounded-full px-4 gap-3">
+            <FontAwesome name="search" color="rgba(255,255,255,0.5)" size={16} />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Search species"
+                placeholderTextColor="rgba(255,255,255,0.4)"
+                className="flex-1 text-white py-3"
+                autoCorrect={false}
+                autoCapitalize="none"
+                returnKeyType="search"
+                clearButtonMode="never"
+              />
+              {query.length > 0 && (
+                  <TouchableOpacity onPress={() => setQuery("")} hitSlop={10}>
+                      <FontAwesome name="times-circle" color="rgba(255,255,255,0.5)" size={16} />
+                  </TouchableOpacity>
+              )}
           </View>
-      </View>
+        </View>
+
       {(search == "") ? (
         <ScrollView
           className="flex-1 p-4"
