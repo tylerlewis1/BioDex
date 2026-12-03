@@ -82,6 +82,19 @@ export default function SpeciesPage() {
                 setData(speciesResult.data ?? undefined);
                 const sightings = sightingResult.data ?? [];
                 setSightingData(sightings);
+                const sightingsWithLocations = await Promise.all(
+                    sightings.map(async (s) => {
+                        const loc = await ParseLocation(s.location);
+                        const formattedLocation =
+                            loc.lat === 0 && loc.lon === 0
+                                ? "No location data recorded."
+                                : `Lat: ${loc.lat.toFixed(5)}, Lon: ${loc.lon.toFixed(5)}${
+                                    loc.location ? ` (${loc.location})` : ""
+                                }`;
+                        return { ...s, formattedLocation };
+                    })
+                );
+                setSightingData(prevSightings => prevSightings.map((s, i) => ({ ...s, formattedLocation: sightingsWithLocations[i]?.formattedLocation })));
                 //finds newest image even if newest sighting doesn't have an image
                 const latestImage = sightings.find(s => s.image)?.image;
                 if (latestImage) {
@@ -110,7 +123,7 @@ export default function SpeciesPage() {
         setRefreshing(true);
         fetchSpecies();
     }, [fetchSpecies]);
-    
+
     if (!id || error) {
         return (
             <LinearGradient
@@ -387,7 +400,7 @@ export default function SpeciesPage() {
                                             No field notes recorded.
                                         </Text>
                                     )}
-                                    {(sighting.location != "(,)") ? (
+                                    {sighting.formattedLocation ? (
                                         <View className="bg-black/20 rounded-2xl p-4 gap-2">
                                             <View className="flex-row items-center gap-2">    
                                                 <FontAwesome
@@ -401,11 +414,7 @@ export default function SpeciesPage() {
                                                 </Text>
                                             </View>
                                             <Text className="text-white/85 text-sm leading-6">
-                                                {(() => {
-                                                    const loc = ParseLocation(sighting.location);
-                                                    if(loc.lat === 0 && loc.lon === 0) return "No location data recorded.";
-                                                    return `Lat: ${loc.lat.toFixed(5)}, Lon: ${loc.lon.toFixed(5)}`;
-                                                })()}
+                                                {sighting.formattedLocation}
                                             </Text>
                                         </View>
                                     ) : (

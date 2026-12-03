@@ -1,14 +1,23 @@
-type location = {
+import * as Location from 'expo-location';
+type LocationData = {
     lat: number;
     lon: number;
+    location?: string;
 };
 
-export default function ParseLocation(location: string): location {
-    if(!location) return { lat: 0, lon: 0 };
-    let lat, lon;
-    location = location.trim();
-    const parts = location.split(",");
-    lat = Number(parts[0].substring(1, parts[0].length).trim());
-    lon = Number(parts[1].substring(0, parts[1].length - 1).trim());
-    return { lat, lon };
+export default async function ParseLocation(location: string): Promise<LocationData> {
+    if (!location) return { lat: 0, lon: 0, location: "NA" };
+    const cleaned = location.replace(/[()[\]]/g, "").trim();
+    const parts = cleaned.split(",");
+    if (parts.length < 2) return { lat: 0, lon: 0, location: "NA" };
+    const lat = Number(parts[0].trim());
+    const lon = Number(parts[1].trim());
+    if (isNaN(lat) || isNaN(lon)) return { lat: 0, lon: 0, location: "NA" };
+    const addy = await getAddressFromCoords(lat, lon);
+    return { lat, lon, location: addy?.city + (addy?.region ? `, ${addy.region}` : "") };
+}
+
+async function getAddressFromCoords(lat: number, lon: number) {
+   const results = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lon });
+    return results[0] ?? null;
 }
