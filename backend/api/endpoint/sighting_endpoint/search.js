@@ -18,7 +18,7 @@ router.post('/id', verifyToken, async (req, res) => {
             ON s.note = n.note_id
         WHERE s.species_id = $1
         ORDER BY i.created_at DESC
-        LIMIT 1
+        LIMIT 20
         `;
     try{
         const search = await db.query(searchQuery, [id]);

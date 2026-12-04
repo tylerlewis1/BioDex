@@ -2,7 +2,8 @@ import express from 'express';
 import {db} from '../../db/connector.js';
 import verifyToken from '../../middleware/auth.js';
 const router = express.Router();
-
+let lastDay = null;
+let lastId = null;
 //get list of species sorted by common name
 router.post('/', verifyToken, async (req, res) => {
     let {limit, offset} = req.body;
@@ -77,5 +78,34 @@ router.post('/biome', verifyToken, async (req, res) => {
         res.status(500).send({error: "Server error"});
     }
 });
-
+router.get("/funfact", verifyToken, async(req, res) => {
+    const day = new Date().getDate();
+    let searchQuery;
+    if(day != lastDay || lastId == null){
+        lastDay = day;
+        searchQuery = `
+            SELECT s.species_id, s.common_name, s.scientific_name, s.info, t.animal_type_id, t.type_name
+            FROM public.species s JOIN public.animal_type t
+                ON s.animal_type = t.animal_type_id
+            WHERE LENGTH(array_to_string(s.info, ' ')) > 80
+            ORDER BY RANDOM()
+            LIMIT 1
+        `;
+        const search = await db.query(searchQuery, []);
+        lastId = search.rows[0].species_id;
+        if(search.rowCount < 0) return res.send(500).json({error: "Server error"});
+        return res.status(200).json(search.rows[0]);
+    } else {
+        searchQuery = `
+            SELECT s.species_id, s.common_name, s.scientific_name, s.info, t.animal_type_id, t.type_name
+            FROM public.species s JOIN public.animal_type t
+                ON s.animal_type = t.animal_type_id
+            WHERE s.species_id = $1
+            LIMIT 1
+        `;
+        const search = await db.query(searchQuery, [lastId]);
+        if(search.rowCount < 0) return res.send(500).json({error: "Server error"});
+        return res.status(200).json(search.rows[0]);
+    }
+});
 export default router;

@@ -43,7 +43,10 @@ router.get('/getbyuser', verifyToken, async (req, res) => {
     const uid = req.user.userId;
     const searchQuery = `
         SELECT *
-        FROM public.sighting s
+        FROM public.sighting s LEFT JOIN public.species sp
+            ON s.species_id = sp.species_id
+        LEFT JOIN public.image i
+            ON s.image = i.image_id
         WHERE s.created_by = $1
         ORDER BY s.time ASC
         `;
