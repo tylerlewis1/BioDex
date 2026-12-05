@@ -1,8 +1,10 @@
-# BioDex
+<p align="center">
+  <img src="./frontend/assets/images/text_logo.png" width="500"alt="BioDex Logo" />
+</p>
 
 BioDex is a Pokédex-style mobile app for logging real-world wildlife sightings. Users create an account, browse a species catalog grouped by animal type, search by common or scientific name, and record sightings with an optional photo, field note, and GPS location. Photos are uploaded to Cloudflare R2 through short-lived signed URLs. A home progress view shows how many species you have recorded, and **My BioDex** lists the sightings you have logged.
 
-<!-- TODO: add screenshots -->
+
 
 ## Features
 
