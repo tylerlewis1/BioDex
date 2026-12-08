@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View, ScrollView, Alert } from "react-native";
+import { Text, TouchableOpacity, View, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUser } from "@/context/userContext";
 import { useAuth } from "@/context/authContext";
