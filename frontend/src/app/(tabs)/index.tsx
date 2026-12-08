@@ -45,28 +45,32 @@ export default function Home() {
         return () => clearTimeout(timer);
   }, [query]);
   useEffect(() => {
-    const runSearch = async() => {  
+    const runSearch = async() => {
       const res = await searchSpecies(search);
       if(res) setSpecies(res);
     }
     runSearch();
   }, [search])
-  useEffect(() => {
-    fetchStats();
-  }, [fetchStats]);
+
+  // runs on first mount AND every time the screen regains focus (e.g. after nav.back()).
+  // must be wrapped in useCallback, otherwise it re-runs on every render -> infinite fetch loop
+  useFocusEffect(
+    useCallback(() => {
+      fetchStats();
+    }, [fetchStats])
+  );
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     fetchStats();
   }, [fetchStats]);
 
-  useFocusEffect(() => {fetchStats()});
   return (
     <LinearGradient
         colors={["#03170A", "#010A00", "#000600"]}
         style={{ flex: 1, paddingTop: insets.top}}
       >
-    
+
       <View className="px-[10%]">
         <Image
           source={require("../../../assets/images/text_logo.png")}

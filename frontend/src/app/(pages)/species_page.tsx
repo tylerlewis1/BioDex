@@ -418,6 +418,7 @@ export default function SpeciesPage() {
                         {sightingData.length > 0 ? (
                             sightingData.map((sighting, index) => (
                                 <TouchableOpacity
+                                    key={sighting.sighting_id}
                                     onPress={() =>{
                                         nav.push({
                                             pathname: "/(pages)/species_page",
@@ -426,7 +427,6 @@ export default function SpeciesPage() {
                                     }}
                                 >
                                 <LinearGradient
-                                    key={sighting.sighting_id}
                                     colors={["#123A22", "#092817", "#061E12"]}
                                     start={{ x: 0, y: 0 }}
                                     end={{ x: 1, y: 1 }}
