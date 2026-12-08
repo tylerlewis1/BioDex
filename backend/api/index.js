@@ -18,6 +18,7 @@ import getAnimalTypeEndpoints from "./endpoint/animal_type_endpoint/get.js";
 import getSigthings from "./endpoint/sighting_endpoint/get.js";
 import searchSigthings from "./endpoint/sighting_endpoint/search.js";
 import createEndpoints from "./endpoint/sighting_endpoint/create.js";
+import editEndpoints from "./endpoint/sighting_endpoint/edit.js";
 //image endpoints
 import getImageEndpoints from "./endpoint/iamge_endpoint/get.js";
 const app = express();
@@ -43,6 +44,7 @@ app.use('/animal-type', getAnimalTypeEndpoints);
 app.use('/sighting', getSigthings);
 app.use('/sighting/search', searchSigthings);
 app.use('/sighting/create', createEndpoints);
+app.use('/sighting/edit', editEndpoints);
 //image endpoints
 app.use('/image', getImageEndpoints);
 app.listen(PORT, () => {
