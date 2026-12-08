@@ -7,11 +7,10 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from "react-native";
-import ReanimatedSwipeable, {SwipeableMethods} from "react-native-gesture-handler/ReanimatedSwipeable";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import { apiFetch } from "@/lib/api";
 import getIcon from "@/lib/icon";
 import getImage from "@/lib/getImage";
@@ -88,7 +87,6 @@ const SightingRow = memo(function SightingRow({ item, onPress }: SightingRowProp
         <Text className="text-white/50 text-xs mt-1">
           {formatDate(item.time)}
         </Text>
-        <Text>{item.sighting_id}</Text>
       </View>
     </TouchableOpacity>
   );
@@ -125,7 +123,7 @@ export default function Dex() {
     setRefreshing(true);
     loadSightings();
   }, [loadSightings]);
-
+  useFocusEffect(() => {loadSightings();});
   const handlePress = useCallback(
     (speciesId: number, sighting_id: number) => {
       nav.push({

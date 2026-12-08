@@ -1,10 +1,10 @@
-import { Text, View, ScrollView, Image, RefreshControl, FlatList, TextInput, TouchableOpacity } from "react-native";
+import { Text, View, ScrollView, Image, RefreshControl, TextInput, TouchableOpacity } from "react-native";
 import { useState, useEffect, useCallback } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUser } from "@/context/userContext";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { getStats, getAnimalTypes, searchSpecies } from "../server_actions/actions";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import BiomeCard from "@/comps/animal_card";
 import FunFact from "@/comps/fun_fact";
 import { LinearGradient } from "expo-linear-gradient";
@@ -60,7 +60,7 @@ export default function Home() {
     fetchStats();
   }, [fetchStats]);
 
-
+  useFocusEffect(() => {fetchStats()});
   return (
     <LinearGradient
         colors={["#03170A", "#010A00", "#000600"]}

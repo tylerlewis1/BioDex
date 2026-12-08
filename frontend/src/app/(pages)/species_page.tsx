@@ -1,4 +1,3 @@
-
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
     View,
@@ -43,7 +42,7 @@ type Sighting = {
 
 
 export default function SpeciesPage() {
-    const { id, sighting_id } = useLocalSearchParams<{ id: string, sighting_id: string }>();
+    let { id, sighting_id } = useLocalSearchParams() as { id: string; sighting_id: string | null };
     const nav = useRouter();
     const insets = useSafeAreaInsets();
     const [error, setError] = useState("");
@@ -53,10 +52,10 @@ export default function SpeciesPage() {
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const {id: userID} = useUser();
-    const fetchSpecies = useCallback(async () => {
+    const fetchSpecies = useCallback(async (isRefresh = false) => {
         const getData = async () => {
             setError("");
-            if (!refreshing) {
+            if (!isRefresh) {
                 setLoading(true);
                 setImage("");
             }
@@ -99,14 +98,17 @@ export default function SpeciesPage() {
                 setSightingData(prevSightings => prevSightings.map((s, i) => ({ ...s, formattedLocation: sightingsWithLocations[i]?.formattedLocation })));
                 //finds newest image even if newest sighting doesn't have an image
                 let latestImage;
-                if(!sighting_id){
+                if(sighting_id == null){
                     latestImage = sightings.find(s => s.image)?.image;
                 } else {
                     latestImage = sightings.find(s => String(s.sighting_id) == sighting_id)?.image;
                 }
                 if (latestImage) {
                     try {
-                        setImage(await getImage(latestImage));
+                        const url = await getImage(latestImage);
+                        // wait until the image is downloaded & cached so it renders instantly
+                        await Image.prefetch(url, "memory-disk");
+                        setImage(url);
                     } catch (e) {
                         console.log("Image loading failed:", e);
                     }
@@ -120,15 +122,15 @@ export default function SpeciesPage() {
         };
         if (id) getData();
         else setLoading(false);
-    }, [id]);
-   
+    }, [id, sighting_id]);
+    
     useEffect(() => {
         fetchSpecies();
     }, [fetchSpecies]);
-    
+
     const onRefresh = useCallback(() => {
         setRefreshing(true);
-        fetchSpecies();
+        fetchSpecies(true);
     }, [fetchSpecies]);
     const del = () =>{
     Alert.alert(
@@ -150,8 +152,20 @@ export default function SpeciesPage() {
     const handleDel = async() => {
         try{
             setLoading(true);
-            //TODO
-            // await apiFetch('')
+            const {data, error} = await apiFetch('/sighting/edit/remove', {
+                method: "POST",
+                auth: true,
+                body: {
+                    id: sighting_id
+                }
+            });
+            if(error || !data){
+                console.log(error);
+            }
+            setLoading(false);
+            nav.back();
+            fetchSpecies();
+            return;
         } catch(e){
             setLoading(false);
             console.error(e);
@@ -211,34 +225,34 @@ export default function SpeciesPage() {
                     paddingTop: insets.top,
                 }}
             >
-                <View 
+                <View
                     className="h-[395px] relative"
                     style={{top: -insets.top}}
                 >
+                    {/* placeholder is always rendered so there's never an empty frame while the image loads */}
+                    <LinearGradient
+                        colors={["#174A29", "#092A17", "#010A00"]}
+                        style={{
+                            position: "absolute",
+                            width: "100%",
+                            height: "100%",
+                            alignItems: "center",
+                            justifyContent: "center",
+                        }}
+                    >
+                        <View className="bg-green-400/10 rounded-full p-10">
+                            {getIcon(Number(data?.animal_type), 150)}
+                        </View>
+                    </LinearGradient>
                     {image ? (
                         <Image
                             source={{ uri: image }}
                             style={{ position: "absolute", width: "100%", height: "100%" }}
                             cachePolicy="memory-disk"
                             contentFit="cover"
-                            transition={100}
+                            transition={0}
                         />
-                    ) : (
-                        <LinearGradient
-                            colors={["#174A29", "#092A17", "#010A00"]}
-                            style={{
-                                position: "absolute",
-                                width: "100%",
-                                height: "100%",
-                                alignItems: "center",
-                                justifyContent: "center",
-                            }}
-                        >
-                            <View className="bg-green-400/10 rounded-full p-10">
-                                {getIcon(Number(data?.animal_type), 150)}
-                            </View>
-                        </LinearGradient>
-                    )}
+                    ) : null}
 
                     <LinearGradient
                         colors={[
@@ -323,8 +337,8 @@ export default function SpeciesPage() {
                             {data?.info || "No description available for this species yet."}
                         </Text>
                     </LinearGradient>
-                     
-                     {(sighting_id && sightingData.find((s) => String(s.sighting_id) == sighting_id)?.note) && 
+
+                     {(sighting_id && sightingData.find((s) => String(s.sighting_id) == sighting_id)?.note) &&
                         <LinearGradient
                             colors={["#123A22", "#092817", "#062013"]}
                             className="rounded-[28px]"
@@ -403,6 +417,14 @@ export default function SpeciesPage() {
 
                         {sightingData.length > 0 ? (
                             sightingData.map((sighting, index) => (
+                                <TouchableOpacity
+                                    onPress={() =>{
+                                        nav.push({
+                                            pathname: "/(pages)/species_page",
+                                            params: { id: String(sighting.species_id), sighting_id: String(sighting.sighting_id) },
+                                        });
+                                    }}
+                                >
                                 <LinearGradient
                                     key={sighting.sighting_id}
                                     colors={["#123A22", "#092817", "#061E12"]}
@@ -466,13 +488,13 @@ export default function SpeciesPage() {
                                     )}
                                     {sighting.formattedLocation ? (
                                         <View className="bg-black/20 rounded-2xl p-4 gap-2">
-                                            <View className="flex-row items-center gap-2">    
+                                            <View className="flex-row items-center gap-2">
                                                 <FontAwesome
                                                     name="map-marker"
                                                     color="#82D99B"
                                                     size={16}
                                                     />
-                                                    
+
                                                 <Text className="text-green-400 text-xs font-bold tracking-wider ">
                                                     LOCATION
                                                 </Text>
@@ -487,6 +509,7 @@ export default function SpeciesPage() {
                                         </Text>
                                     )}
                                 </LinearGradient>
+                                </TouchableOpacity>
                             ))
                         ) : (
                             <LinearGradient

@@ -38,7 +38,7 @@ function RootNavigator() {
 
   if (isLoading) return null;
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#010a00" } }}>
       <Stack.Protected guard={Boolean(token)}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen  name="(pages)/animal_type"/>

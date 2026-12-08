@@ -3,6 +3,7 @@
     "name": "BioDex",
     "slug": "BioDex",
     "version": "1.0.0",
+    "backgroundColor": "#010a00",
     "orientation": "portrait",
     "icon": "./assets/images/app_icon.png",
     "scheme": "frontend",
