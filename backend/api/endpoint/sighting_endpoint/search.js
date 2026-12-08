@@ -9,7 +9,7 @@ router.post('/id', verifyToken, async (req, res) => {
         return res.status(404).json({error: "no id specified"});
     }
     const searchQuery = `
-        SELECT s.sighting_id, s.time, s.location, u.username, s.species_id, i.image_key AS image, n.note_body AS note
+        SELECT s.sighting_id, s.time, s.created_by, s.location, u.username, s.species_id, i.image_key AS image, n.note_body AS note
         FROM public.sighting s JOIN public.users u
             ON s.created_by = u.id
         LEFT JOIN public.image i

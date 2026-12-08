@@ -19,7 +19,7 @@ import getSigthings from "./endpoint/sighting_endpoint/get.js";
 import searchSigthings from "./endpoint/sighting_endpoint/search.js";
 import createEndpoints from "./endpoint/sighting_endpoint/create.js";
 //image endpoints
-import getImageEndpoints from "./endpoint/image_endpoint/get.js";
+import getImageEndpoints from "./endpoint/iamge_endpoint/get.js";
 const app = express();
 env.config({ path: '../.env' });
 const PORT = process.env.API_PORT || 3000;

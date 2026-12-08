@@ -15,7 +15,7 @@ router.post('/', verifyToken, async (req, res) => {
         offset = 0;
     }
     const searchQuery = `
-        SELECT s.sighting_id, s.time, s.location, u.username, s.species_id, i.image_key AS image, n.note_body AS note
+        SELECT s.sighting_id, s.created_by, s.time, s.location, u.username, s.species_id, i.image_key AS image, n.note_body AS note
         FROM public.sighting s JOIN public.users u
             ON s.created_by = u.id
         LEFT JOIN public.image i 
@@ -48,7 +48,7 @@ router.get('/getbyuser', verifyToken, async (req, res) => {
         LEFT JOIN public.image i
             ON s.image = i.image_id
         WHERE s.created_by = $1
-        ORDER BY s.time ASC
+        ORDER BY s.time DESC
         `;
     try{
         const search = await db.query(searchQuery, [uid]);
