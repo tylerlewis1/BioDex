@@ -1,10 +1,9 @@
-import { FlatList, Text, TextInput, TouchableOpacity, View, ActivityIndicator } from "react-native";
+import { Text, TextInput, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { apiFetch } from "@/lib/api";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import getIcon from "@/lib/icon";
 import SpeciesList from "@/comps/species_list";
 type Species = {
     species_id: number;

@@ -6,7 +6,8 @@ import {
     TouchableOpacity,
     ActivityIndicator,
     ScrollView,
-    RefreshControl
+    RefreshControl,
+    Alert
 } from "react-native";
 import { useCallback, useEffect, useState } from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
@@ -18,6 +19,7 @@ import getImage from "@/lib/getImage";
 import formatDate from "@/lib/date";
 import ParseLocation from "@/lib/parse_location";
 import {Image} from "expo-image";
+import { useUser } from "@/context/userContext";
 type Species = {
     species_id: number;
     common_name: string | null;
@@ -31,6 +33,7 @@ type Species = {
 type Sighting = {
     sighting_id: number;
     species_id: number;
+    created_by: string;
     time: string;
     username: string;
     location: object | null;
@@ -40,7 +43,7 @@ type Sighting = {
 
 
 export default function SpeciesPage() {
-    const { id } = useLocalSearchParams<{ id: string }>();
+    const { id, sighting_id } = useLocalSearchParams<{ id: string, sighting_id: string }>();
     const nav = useRouter();
     const insets = useSafeAreaInsets();
     const [error, setError] = useState("");
@@ -49,7 +52,7 @@ export default function SpeciesPage() {
     const [image, setImage] = useState("");
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
-
+    const {id: userID} = useUser();
     const fetchSpecies = useCallback(async () => {
         const getData = async () => {
             setError("");
@@ -95,7 +98,12 @@ export default function SpeciesPage() {
                 );
                 setSightingData(prevSightings => prevSightings.map((s, i) => ({ ...s, formattedLocation: sightingsWithLocations[i]?.formattedLocation })));
                 //finds newest image even if newest sighting doesn't have an image
-                const latestImage = sightings.find(s => s.image)?.image;
+                let latestImage;
+                if(!sighting_id){
+                    latestImage = sightings.find(s => s.image)?.image;
+                } else {
+                    latestImage = sightings.find(s => String(s.sighting_id) == sighting_id)?.image;
+                }
                 if (latestImage) {
                     try {
                         setImage(await getImage(latestImage));
@@ -122,7 +130,33 @@ export default function SpeciesPage() {
         setRefreshing(true);
         fetchSpecies();
     }, [fetchSpecies]);
-
+    const del = () =>{
+    Alert.alert(
+    `Delete Sighting ${sighting_id}?`,
+    "This action cannot be undone.",
+    [
+      {
+        text: "Cancel",
+        style: "cancel",
+      },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: handleDel
+      }
+    ]
+      ,{ cancelable: true });
+    }
+    const handleDel = async() => {
+        try{
+            setLoading(true);
+            //TODO
+            // await apiFetch('')
+        } catch(e){
+            setLoading(false);
+            console.error(e);
+        }
+    }
     if (!id || error) {
         return (
             <LinearGradient
@@ -231,8 +265,18 @@ export default function SpeciesPage() {
                         >
                             <FontAwesome name="chevron-left" color="white" size={18} />
                         </TouchableOpacity>
-                    </View>
+                        {sighting_id && ((sightingData.find((s) => String(s.sighting_id) == sighting_id)?.created_by) === userID) &&
+                        <TouchableOpacity
+                            onPress={() => del()}
+                            className="bg-black/40 border border-white/10 w-12 h-12 rounded-full items-center justify-center"
+                            style={{ top: insets.top + 10 }}
 
+                        >
+                            <FontAwesome name="trash" color="white" size={18} />
+                        </TouchableOpacity>
+
+                        }
+                    </View>
                     <View className="relative left-6 right-6 gap-2"
                          style={{ top: insets.top + 260 }}
                     >
@@ -279,7 +323,26 @@ export default function SpeciesPage() {
                             {data?.info || "No description available for this species yet."}
                         </Text>
                     </LinearGradient>
-
+                     
+                     {(sighting_id && sightingData.find((s) => String(s.sighting_id) == sighting_id)?.note) && 
+                        <LinearGradient
+                            colors={["#123A22", "#092817", "#062013"]}
+                            className="rounded-[28px]"
+                            style={{
+                                borderRadius: 28,
+                                borderWidth: 1,
+                                borderColor: "rgba(100,220,130,0.13)",
+                                padding: 22,
+                            }}
+                        >
+                            <Text className="text-white text-lg font-bold">
+                                    Sighting Notes
+                            </Text>
+                            <Text className="text-white/80 text-base leading-7">
+                                {sightingData.find((s) => String(s.sighting_id) == sighting_id)?.note}
+                            </Text>
+                        </LinearGradient>
+                    }
                     <LinearGradient
                         colors={["#103C21", "#062415"]}
                         style={{

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, memo } from "react";
+import { useEffect, useState, useCallback, memo, JSXElementConstructor } from "react";
 import {
   Text,
   View,
@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from "react-native";
+import ReanimatedSwipeable, {SwipeableMethods} from "react-native-gesture-handler/ReanimatedSwipeable";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -31,7 +32,7 @@ const urlCache = new Map<string, string>();
 
 type SightingRowProps = {
   item: Sighting;
-  onPress: (speciesId: number) => void;
+  onPress: (speciesId: number, sighting_id: number) => void;
 };
 
 const SightingRow = memo(function SightingRow({ item, onPress }: SightingRowProps) {
@@ -50,7 +51,7 @@ const SightingRow = memo(function SightingRow({ item, onPress }: SightingRowProp
           setUri(resolved);
         }
       })
-      .catch(() => {});
+      .catch((e) => {console.log(e)});
 
     return () => {
       active = false;
@@ -59,7 +60,7 @@ const SightingRow = memo(function SightingRow({ item, onPress }: SightingRowProp
 
   return (
     <TouchableOpacity
-      onPress={() => onPress(item.species_id)}
+      onPress={() => onPress(item.species_id, item.sighting_id)}
       className="bg-green-950/70 border border-white/10 rounded-2xl p-3.5 mb-3 flex-row items-center"
     >
       <View className="w-16 h-16 rounded-xl bg-green-900/50 overflow-hidden items-center justify-center mr-3.5">
@@ -87,6 +88,7 @@ const SightingRow = memo(function SightingRow({ item, onPress }: SightingRowProp
         <Text className="text-white/50 text-xs mt-1">
           {formatDate(item.time)}
         </Text>
+        <Text>{item.sighting_id}</Text>
       </View>
     </TouchableOpacity>
   );
@@ -125,10 +127,10 @@ export default function Dex() {
   }, [loadSightings]);
 
   const handlePress = useCallback(
-    (speciesId: number) => {
+    (speciesId: number, sighting_id: number) => {
       nav.push({
         pathname: "/(pages)/species_page",
-        params: { id: String(speciesId) },
+        params: { id: String(speciesId), sighting_id: String(sighting_id) },
       });
     },
     [nav]
@@ -140,7 +142,6 @@ export default function Dex() {
     ),
     [handlePress]
   );
-
   return (
     <View style={{ flex: 1, backgroundColor: "#010A00", paddingTop: insets.top }}>
       <LinearGradient
