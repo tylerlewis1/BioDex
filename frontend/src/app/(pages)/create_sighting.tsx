@@ -11,6 +11,8 @@ import {
     Image,
     ScrollView,
     ActivityIndicator,
+    Keyboard,
+    KeyboardAvoidingView,
 } from "react-native";
 import { useState } from "react";
 import * as Location from 'expo-location';
@@ -175,6 +177,10 @@ export default function CreateSighting() {
                     <ActivityIndicator size="large" color="#4ade80" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50" />
                 </View>
             )}
+                <KeyboardAvoidingView
+                    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                    style={{ flex: 1 }}
+                >                
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{
@@ -184,7 +190,6 @@ export default function CreateSighting() {
                     gap: 28,
                 }}
             >
-                {/* HEADER */}
                 <View className="flex-row items-center gap-4">
                     <TouchableOpacity
                         onPress={() => nav.goBack()}
@@ -364,6 +369,7 @@ export default function CreateSighting() {
                     </TouchableOpacity>
                 </View>
             </ScrollView>
+            </KeyboardAvoidingView>
 
             <View
                 className="absolute bottom-0 left-0 right-0 px-5 pt-4"

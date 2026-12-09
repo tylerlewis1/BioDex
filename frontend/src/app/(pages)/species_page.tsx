@@ -49,7 +49,6 @@ export default function SpeciesPage() {
     const [data, setData] = useState<Species>();
     const [sightingData, setSightingData] = useState<Sighting[]>([]);
     const [image, setImage] = useState("");
-    // storage path of the image currently shown; lets a refresh skip re-fetching the same image
     const imagePathRef = useRef<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -100,7 +99,6 @@ export default function SpeciesPage() {
                 } else {
                     latestImage = sightings.find(s => String(s.sighting_id) == sighting_id)?.image;
                 }
-                // only fetch the image if it's a different one than what's already showing
                 if (latestImage && latestImage !== imagePathRef.current) {
                     try {
                         const url = await getImage(latestImage);
@@ -226,7 +224,6 @@ export default function SpeciesPage() {
                     className="h-[395px] relative"
                     style={{top: -insets.top}}
                 >
-                    {/* placeholder is always rendered so there's never an empty frame while the image loads */}
                     <LinearGradient
                         colors={["#174A29", "#092A17", "#010A00"]}
                         style={{
