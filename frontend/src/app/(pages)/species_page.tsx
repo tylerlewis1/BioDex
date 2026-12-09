@@ -8,7 +8,7 @@ import {
     RefreshControl,
     Alert
 } from "react-native";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { LinearGradient } from "expo-linear-gradient";
 import { apiFetch } from "@/lib/api";
@@ -49,16 +49,14 @@ export default function SpeciesPage() {
     const [data, setData] = useState<Species>();
     const [sightingData, setSightingData] = useState<Sighting[]>([]);
     const [image, setImage] = useState("");
+    // storage path of the image currently shown; lets a refresh skip re-fetching the same image
+    const imagePathRef = useRef<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const {id: userID} = useUser();
-    const fetchSpecies = useCallback(async (isRefresh = false) => {
+    const fetchSpecies = useCallback(() => {
         const getData = async () => {
             setError("");
-            if (!isRefresh) {
-                setLoading(true);
-                setImage("");
-            }
             try {
                 const [speciesResult, sightingResult] = await Promise.all([
                     apiFetch<Species>("/species/search/id", {
@@ -96,18 +94,18 @@ export default function SpeciesPage() {
                     })
                 );
                 setSightingData(prevSightings => prevSightings.map((s, i) => ({ ...s, formattedLocation: sightingsWithLocations[i]?.formattedLocation })));
-                //finds newest image even if newest sighting doesn't have an image
                 let latestImage;
                 if(sighting_id == null){
                     latestImage = sightings.find(s => s.image)?.image;
                 } else {
                     latestImage = sightings.find(s => String(s.sighting_id) == sighting_id)?.image;
                 }
-                if (latestImage) {
+                // only fetch the image if it's a different one than what's already showing
+                if (latestImage && latestImage !== imagePathRef.current) {
                     try {
                         const url = await getImage(latestImage);
-                        // wait until the image is downloaded & cached so it renders instantly
                         await Image.prefetch(url, "memory-disk");
+                        imagePathRef.current = latestImage;
                         setImage(url);
                     } catch (e) {
                         console.log("Image loading failed:", e);
@@ -129,8 +127,7 @@ export default function SpeciesPage() {
     }, [fetchSpecies]);
 
     const onRefresh = useCallback(() => {
-        setRefreshing(true);
-        fetchSpecies(true);
+        fetchSpecies();
     }, [fetchSpecies]);
     const del = () =>{
     Alert.alert(
@@ -250,7 +247,7 @@ export default function SpeciesPage() {
                             style={{ position: "absolute", width: "100%", height: "100%" }}
                             cachePolicy="memory-disk"
                             contentFit="cover"
-                            transition={0}
+                            transition={30}
                         />
                     ) : null}
 
@@ -418,7 +415,7 @@ export default function SpeciesPage() {
                         {sightingData.length > 0 ? (
                             sightingData.map((sighting, index) => (
                                 <TouchableOpacity
-                                    key={sighting.sighting_id}
+                                key={sighting.sighting_id}
                                     onPress={() =>{
                                         nav.push({
                                             pathname: "/(pages)/species_page",
