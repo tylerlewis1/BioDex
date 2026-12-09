@@ -19,6 +19,7 @@ import formatDate from "@/lib/date";
 import ParseLocation from "@/lib/parse_location";
 import {Image} from "expo-image";
 import { useUser } from "@/context/userContext";
+import SightingNotes from "@/comps/sighting_note";
 type Species = {
     species_id: number;
     common_name: string | null;
@@ -39,7 +40,6 @@ type Sighting = {
     image: string | null;
     note: string | null;
 };
-
 
 export default function SpeciesPage() {
     let { id, sighting_id } = useLocalSearchParams() as { id: string; sighting_id: string | null };
@@ -332,25 +332,12 @@ export default function SpeciesPage() {
                         </Text>
                     </LinearGradient>
 
-                     {(sighting_id && sightingData.find((s) => String(s.sighting_id) == sighting_id)?.note) &&
-                        <LinearGradient
-                            colors={["#123A22", "#092817", "#062013"]}
-                            className="rounded-[28px]"
-                            style={{
-                                borderRadius: 28,
-                                borderWidth: 1,
-                                borderColor: "rgba(100,220,130,0.13)",
-                                padding: 22,
-                            }}
-                        >
-                            <Text className="text-white text-lg font-bold">
-                                    Sighting Notes
-                            </Text>
-                            <Text className="text-white/80 text-base leading-7">
-                                {sightingData.find((s) => String(s.sighting_id) == sighting_id)?.note}
-                            </Text>
-                        </LinearGradient>
-                    }
+                    {(() => {
+                        const note = sighting_id
+                            ? sightingData.find((s) => String(s.sighting_id) == sighting_id)?.note
+                            : null;
+                        return note ? <SightingNotes key={sighting_id} note={note} id={sighting_id} setError={setError} /> : null;
+                    })()}
                     <LinearGradient
                         colors={["#103C21", "#062415"]}
                         style={{
