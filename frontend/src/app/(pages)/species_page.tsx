@@ -332,11 +332,11 @@ export default function SpeciesPage() {
                         </Text>
                     </LinearGradient>
 
-                    {(() => {
-                        const note = sighting_id
-                            ? sightingData.find((s) => String(s.sighting_id) == sighting_id)?.note
-                            : null;
-                        return note ? <SightingNotes key={sighting_id} note={note} id={sighting_id} /> : null;
+                    {sighting_id && (() => {    
+                        const sighting = sightingData.find((s) => String(s.sighting_id) === sighting_id);
+                        return(
+                            <SightingNotes id={sighting_id} note={sighting?.note ?? "No note recoreded"} created_by={sighting?.created_by ?? "-1"}/>
+                        )
                     })()}
                     <LinearGradient
                         colors={["#103C21", "#062415"]}

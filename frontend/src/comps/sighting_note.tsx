@@ -3,10 +3,12 @@ import { useState } from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { LinearGradient } from "expo-linear-gradient";
 import { apiFetch } from "@/lib/api";
-export default function SightingNotes({ note, id}: { note: string, id: string}) {
+import { useUser } from "@/context/userContext";
+export default function SightingNotes({ note, id, created_by}: { note: string, id: string, created_by: string}) {
     const [editing, setEditing] = useState(false);
     const [noteBody, setNoteBody] = useState(note);
     const [error, setError] = useState("");
+    const {id: userID} = useUser();
     const saveEdit = async () => {
         setError("");
         const {data, error} = await apiFetch("/sighting/edit/update-note", {
@@ -39,12 +41,14 @@ export default function SightingNotes({ note, id}: { note: string, id: string}) 
                 <Text className="text-white text-lg font-bold">
                     Sighting Notes
                 </Text>
-                <TouchableOpacity
-                    onPress={() => {setEditing(!editing); setNoteBody(note);}}
-                    className="bg-black/20 border border-white/10 w-8 h-8 rounded-full items-center justify-center"
-                >
-                    <FontAwesome name="pencil" color="white" size={10} />
-                </TouchableOpacity>
+                {(userID == created_by) &&  
+                    <TouchableOpacity
+                        onPress={() => {setEditing(!editing); setNoteBody(note);}}
+                        className="bg-black/20 border border-white/10 w-8 h-8 rounded-full items-center justify-center"
+                    >
+                        <FontAwesome name="pencil" color="white" size={10} />
+                    </TouchableOpacity>
+                }  
             </View>
             {editing ? (
                 <>
