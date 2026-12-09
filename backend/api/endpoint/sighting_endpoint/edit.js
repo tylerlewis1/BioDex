@@ -12,6 +12,41 @@ const router = express.Router();
             secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
         },
     });
+router.post('/update-note', verifyToken, async (req, res) => {
+    const { id, note_body } = req.body;
+    if(!id || !note_body){
+        return res.status(404).json({ error: "No ID or no note_body provided."});
+    }
+    const userCheckSql = `
+      SELECT *
+      FROM sighting s JOIN note n 
+      ON n.note_id = s.note
+      WHERE s.sighting_id = $1 AND s.created_by = $2
+    `;
+    const updateSql = `
+        UPDATE note
+            SET note_body = $1
+            WHERE note_id = $2;
+    `;
+    try{
+        await db.transaction(async (client) => {
+            const userCheck = await client.query(userCheckSql, [id, req.user.userId]);
+            if (userCheck.rowCount === 0) {
+                const err = new Error("You do not own this sighting.");
+                err.status = 401;
+                throw err;
+            }
+            const update = await client.query(updateSql, [note_body, userCheck.rows[0].note]);
+        });
+        return res.status(200).json({ success: true });
+    } catch(e) {
+        console.error(e);
+        if(e.status == 401){
+            return res.status(e.status).json({ error: e.message });
+        }
+            return res.status(500).json({ error: "server error" });
+        }
+    });
 
 router.post('/remove', verifyToken, async (req, res) => {
   const { id } = req.body;

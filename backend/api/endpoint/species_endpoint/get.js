@@ -87,7 +87,7 @@ router.get("/funfact", verifyToken, async(req, res) => {
             SELECT s.species_id, s.common_name, s.scientific_name, s.info, t.animal_type_id, t.type_name
             FROM public.species s JOIN public.animal_type t
                 ON s.animal_type = t.animal_type_id
-            WHERE LENGTH(array_to_string(s.info, ' ')) > 80
+            WHERE LENGTH(s.info) > 80
             ORDER BY RANDOM()
             LIMIT 1
         `;
