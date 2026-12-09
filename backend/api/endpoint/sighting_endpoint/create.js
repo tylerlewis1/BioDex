@@ -17,7 +17,7 @@ router.post('/', verifyToken, async (req, res) => {
         lon = null;
     }
     try{
-         const noteQuery = `
+        const noteQuery = `
             INSERT INTO public.note (note_body, species_id) VALUES ($1, $2) RETURNING note_id;
         `;
         const imageQuery = `

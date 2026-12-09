@@ -19,7 +19,7 @@ router.post('/update-note', verifyToken, async (req, res) => {
     }
     const userCheckSql = `
       SELECT *
-      FROM sighting s JOIN note n 
+      FROM sighting s LEFT JOIN note n 
       ON n.note_id = s.note
       WHERE s.sighting_id = $1 AND s.created_by = $2
     `;
@@ -27,6 +27,14 @@ router.post('/update-note', verifyToken, async (req, res) => {
         UPDATE note
             SET note_body = $1
             WHERE note_id = $2;
+    `;
+    const createNoteSQL = `
+        INSERT INTO public.note (note_body, species_id) VALUES ($1, $2) RETURNING note_id;
+    `;
+    const addNoteToSighgting = `
+        UPDATE sighting
+            SET note = $1 
+            WHERE id = $2;
     `;
     try{
         await db.transaction(async (client) => {
@@ -36,7 +44,12 @@ router.post('/update-note', verifyToken, async (req, res) => {
                 err.status = 401;
                 throw err;
             }
-            const update = await client.query(updateSql, [note_body, userCheck.rows[0].note]);
+            if(userCheck.rows[0].note == null){
+                const note = await client.query(createNoteSQL, [note_body, userCheck.rows[0].species_id]);
+                await client.query(addNoteToSighgting, [note.rows[0].note_id, id]);
+            } else {
+                await client.query(updateSql, [note_body, userCheck.rows[0].note]);
+            }
         });
         return res.status(200).json({ success: true });
     } catch(e) {
