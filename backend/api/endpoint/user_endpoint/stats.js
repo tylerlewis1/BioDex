@@ -14,17 +14,19 @@ router.get('/:id', verifyToken, async (req, res) => {
     }
     
     const countSightingQuery = `
-        SELECT COUNT(*), COUNT(DISTINCT s.species_id) as "unique"
+    SELECT COUNT(*),
+        COUNT(DISTINCT s.species_id) AS "unique",
+        (SELECT COUNT(*) FROM public.species) AS total_species
         FROM public.sighting s
         WHERE s.created_by = $1
-        `;
+    `;
     try{
         const search = await db.query(countSightingQuery, [id]);
         
         res.status(200).json({
             total_sightings: search.rows[0].count,
             species_sighted: search.rows[0].unique,
-            total_species: process.env.TOTAL_SPECIES
+            total_species: search.rows[0].total_species
         });
     }catch(error){
         console.error(error);
