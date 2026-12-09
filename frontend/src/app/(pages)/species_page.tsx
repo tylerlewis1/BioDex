@@ -335,7 +335,7 @@ export default function SpeciesPage() {
                     {sighting_id && (() => {    
                         const sighting = sightingData.find((s) => String(s.sighting_id) === sighting_id);
                         return(
-                            <SightingNotes id={sighting_id} note={sighting?.note ?? "No note recoreded"} created_by={sighting?.created_by ?? "-1"}/>
+                            <SightingNotes id={Number(sighting_id)} note={sighting?.note ?? "No note recoreded"} created_by={sighting?.created_by ?? "-1"}/>
                         )
                     })()}
                     <LinearGradient

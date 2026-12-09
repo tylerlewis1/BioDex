@@ -4,7 +4,7 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { LinearGradient } from "expo-linear-gradient";
 import { apiFetch } from "@/lib/api";
 import { useUser } from "@/context/userContext";
-export default function SightingNotes({ note, id, created_by}: { note: string, id: string, created_by: string}) {
+export default function SightingNotes({ note, id, created_by}: { note: string, id: number, created_by: string}) {
     const [editing, setEditing] = useState(false);
     const [noteBody, setNoteBody] = useState(note);
     const [error, setError] = useState("");
