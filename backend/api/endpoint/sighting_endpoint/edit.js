@@ -18,7 +18,7 @@ router.post('/update-note', verifyToken, async (req, res) => {
         return res.status(404).json({ error: "No ID or no note_body provided."});
     }
     const userCheckSql = `
-      SELECT *
+      SELECT s.note, s.species_id
       FROM sighting s LEFT JOIN note n 
       ON n.note_id = s.note
       WHERE s.sighting_id = $1 AND s.created_by = $2
