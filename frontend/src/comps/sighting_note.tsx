@@ -3,11 +3,12 @@ import { useState } from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { LinearGradient } from "expo-linear-gradient";
 import { apiFetch } from "@/lib/api";
-export default function SightingNotes({ note, id, setError}: { note: string, id: string, setError: (message: string) => void}) {
+export default function SightingNotes({ note, id}: { note: string, id: string}) {
     const [editing, setEditing] = useState(false);
     const [noteBody, setNoteBody] = useState(note);
-
+    const [error, setError] = useState("");
     const saveEdit = async () => {
+        setError("");
         const {data, error} = await apiFetch("/sighting/edit/update-note", {
             method: "POST",
             auth: true,
@@ -23,8 +24,6 @@ export default function SightingNotes({ note, id, setError}: { note: string, id:
         }
         setEditing(false);
     }
-
-
 
     return (
         <LinearGradient
@@ -85,6 +84,7 @@ export default function SightingNotes({ note, id, setError}: { note: string, id:
                     {noteBody}
                 </Text>
             )}
+            {error &&<Text className="text-red-500">There was an error: {error}</Text>}
         </LinearGradient>
     );
 };

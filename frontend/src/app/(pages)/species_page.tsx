@@ -336,7 +336,7 @@ export default function SpeciesPage() {
                         const note = sighting_id
                             ? sightingData.find((s) => String(s.sighting_id) == sighting_id)?.note
                             : null;
-                        return note ? <SightingNotes key={sighting_id} note={note} id={sighting_id} setError={setError} /> : null;
+                        return note ? <SightingNotes key={sighting_id} note={note} id={sighting_id} /> : null;
                     })()}
                     <LinearGradient
                         colors={["#103C21", "#062415"]}
