@@ -88,7 +88,7 @@ export default function SightingNotes({ note, id, created_by}: { note: string, i
                     {noteBody}
                 </Text>
             )}
-            {error &&<Text className="text-red-500">There was an error: {error}</Text>}
+            {error ? <Text className="text-red-500">There was an error: {error}</Text> : null}
         </LinearGradient>
     );
 };
