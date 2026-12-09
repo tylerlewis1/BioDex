@@ -34,7 +34,7 @@ router.post('/update-note', verifyToken, async (req, res) => {
     const addNoteToSighgting = `
         UPDATE sighting
             SET note = $1 
-            WHERE id = $2;
+            WHERE sighting_id = $2;
     `;
     try{
         await db.transaction(async (client) => {
