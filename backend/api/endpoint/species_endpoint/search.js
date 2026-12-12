@@ -10,7 +10,7 @@ router.post('/name', verifyToken, async (req, res) => {
                         SELECT s.species_id, s.common_name, s.scientific_name, s.info, b.name
                         FROM public.species s JOIN public.biome b
                             ON s.biome = b.biome_id
-                        WHERE UPPER(s.common_name) LIKE UPPER($1) OR UPPER(s.scientific_name) LIKE UPPER($1)
+                        WHERE s.common_name ILIKE $1 OR s.scientific_name ILIKE $1
                         ORDER BY common_name ASC
                         LIMIT 100
                         `;
