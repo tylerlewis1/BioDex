@@ -42,11 +42,10 @@ router.get('/getbyuser', verifyToken, async (req, res) => {
     if(!req.user.userId) return res.status(404).send({error: "No user ID found"});
     const uid = req.user.userId;
     const searchQuery = `
-        SELECT *
-        FROM public.sighting s LEFT JOIN public.species sp
-            ON s.species_id = sp.species_id
-        LEFT JOIN public.image i
-            ON s.image = i.image_id
+        SELECT s.sighting_id, s.species_id, s.time, s.location, s.note, s.image, sp.common_name, sp.scientific_name, i.image_key
+        FROM public.sighting s
+        LEFT JOIN public.species sp ON s.species_id = sp.species_id
+        LEFT JOIN public.image i ON s.image = i.image_id
         WHERE s.created_by = $1
         ORDER BY s.time DESC
         `;
