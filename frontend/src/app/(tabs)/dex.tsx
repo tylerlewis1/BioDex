@@ -126,9 +126,9 @@ export default function Dex() {
   useFocusEffect(() => {loadSightings();});
   const handlePress = useCallback(
     (speciesId: number, sighting_id: number) => {
-      nav.push({
-        pathname: "/(pages)/species_page",
-        params: { id: String(speciesId), sighting_id: String(sighting_id) },
+       nav.push({
+            pathname: "/(pages)/species_page",
+            params: { id: String(speciesId), sighting_id: String(sighting_id) },
       });
     },
     [nav]

@@ -2,7 +2,7 @@
   "expo": {
     "name": "BioDex",
     "slug": "BioDex",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "backgroundColor": "#010a00",
     "orientation": "portrait",
     "icon": "./assets/images/app_icon.png",
@@ -39,7 +39,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#000000",
-          "image": "./assets/images/images/app_icon.png",
+          "image": "./assets/images/app_icon.png",
           "imageWidth": 76
         }
       ],

@@ -7,8 +7,8 @@ type resType = {
 export async function uploadImage(imageUri: string, species_id: number) {
   const manipulated = await ImageManipulator.manipulateAsync(
     imageUri,
-    [{ resize: { width: 1200 } }],
-    { compress: 0.5, format: ImageManipulator.SaveFormat.JPEG }
+    [{ resize: { width: 600 } }],
+    { compress: 0.3, format: ImageManipulator.SaveFormat.JPEG }
   );
 
   const {error, data} = await apiFetch("/sighting/create/uploadurl", {

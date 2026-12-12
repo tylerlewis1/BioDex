@@ -41,9 +41,10 @@ export default function Home() {
     }
   }, [id]);
   useEffect(() => {
-        const timer = setTimeout(() => setSearch(query.trim()), 300);
+        const timer = setTimeout(() => setSearch(query.trim()), 500);
         return () => clearTimeout(timer);
   }, [query]);
+  
   useEffect(() => {
     const runSearch = async() => {  
       const res = await searchSpecies(search);
@@ -60,7 +61,11 @@ export default function Home() {
     fetchStats();
   }, [fetchStats]);
 
-  useFocusEffect(() => {fetchStats()});
+  useFocusEffect(
+  useCallback(() => {
+    fetchStats();
+  }, [fetchStats])
+);
   return (
     <LinearGradient
         colors={["#03170A", "#010A00", "#000600"]}
